@@ -456,7 +456,8 @@ const DE={
 'Auto-Brew builds a playable deck instantly from the card database, free and offline. AI Brew uses Claude for more creative decks.':'Auto-Brauen baut sofort ein spielbares Deck aus der Kartendatenbank, gratis und offline. KI-Brauen nutzt Claude für kreativere Decks.',
 'Builds from the card database by proven rules: role slots, mana base, bracket, budget and your collection. No AI, no usage limits.':'Baut aus der Kartendatenbank nach bewährten Regeln: Rollen-Slots, Manabasis, Bracket, Budget und deine Sammlung. Keine KI, keine Nutzungslimits.',
 'Claude builds the deck with the card database and the same checks. More creative, uses your Claude usage.':'Claude baut das Deck mit der Kartendatenbank und denselben Checks. Kreativer, verbraucht dein Claude-Kontingent.',
-'Want the AI version too? It runs on claude.ai':'Lust auf die KI-Version? Sie läuft auf claude.ai','Upgrade this precon':'Dieses Precon upgraden','Auto-upgrade · free':'Auto-Upgrade · gratis','Upgrade with AI':'Mit KI upgraden',
+'Want the AI version too? It runs on claude.ai':'Lust auf die KI-Version? Sie läuft auf claude.ai','Upgrade this precon':'Dieses Precon upgraden','Commander':'Commander','Other commander…':'Anderer Commander…','Commander name':'Name des Commanders','New commander':'Neuer Commander','Former commander, still fits':'Bisheriger Commander, passt weiterhin','Fits the new colours':'Passt zu den neuen Farben','Room for the former commander':'Platz für den bisherigen Commander',"Type the new commander's name.":'Gib den Namen des neuen Commanders ein.',
+'Keeps the theme, swaps the weakest cards and lists every change. You can also switch to a stronger commander.':'Behält das Thema, tauscht die schwächsten Karten und listet jede Änderung auf. Du kannst auch zu einem stärkeren Commander wechseln.','Auto-upgrade · free':'Auto-Upgrade · gratis','Upgrade with AI':'Mit KI upgraden',
 'Ramp':'Ramp','Removal':'Removal','Board wipe':'Boardwipe','Mana fixing':'Mana-Fixing','Meta core card':'Meta-Kernkarte','Threat':'Bedrohung','Synergy':'Synergie','Basic land':'Standardland','Better ramp':'Besseres Ramp','Better card draw':'Besseres Kartenziehen','Better removal':'Besseres Removal','Better board wipe':'Besserer Boardwipe','Stronger synergy':'Stärkere Synergie',
 'Play ramp early, hold removal for real threats.':'Spiel Ramp früh und heb Removal für echte Bedrohungen auf.','Curve out with your cheapest threats.':'Leg deine günstigsten Bedrohungen der Reihe nach aus.','Mulligan hands with fewer than 2 or more than 5 lands.':'Nimm Mulligan bei weniger als 2 oder mehr als 5 Ländern.',
 "Built by Manabrew's rules from the card database, not by AI. Check the synergy picks and swap cards you don't like.":'Von Manabrews Regeln aus der Kartendatenbank gebaut, nicht von der KI. Prüf die Synergie-Karten und tausch aus, was dir nicht gefällt.',
@@ -485,6 +486,7 @@ const DEP=[
 [/^Opening hands with 2–4 lands: (\d+)%$/,'Starthände mit 2–4 Ländern: $1 %'],[/^(\d+) lands?$/,(m,a)=>`${a} ${a==='1'?'Land':'Länder'}`],
 [/^in (\d+) cards( · keepable| · probably a mulligan| · too many lands, mulligan)?$/,(m,a,b)=>`in ${a} Karten${b?{' · keepable':' · behaltbar',' · probably a mulligan':' · eher Mulligan',' · too many lands, mulligan':' · zu viele Länder, Mulligan'}[b]:''}`],
 [/^Meta deck: (.+)$/,'Meta-Deck: $1'],
+[/^Keep (.+)$/,'$1 behalten'],[/^Switch to (.+)$/,'Wechseln zu $1'],[/^"(.+)" is not a card we know\.$/,'„$1“ kennen wir nicht als Karte.'],[/^(.+) can't be your commander\.$/,'$1 kann nicht dein Commander sein.'],
 [/^(Ramp|Card draw|Removal|Board wipe|Threat|Meta core card) \+ synergy$/,(m,a)=>tx(a)+' + Synergie'],
 [/^Built around (.+) with a proven core: (\d+) ramp, (\d+) card draw, (\d+) removal and (\d+) board wipes\.$/,(m,a,b,c,d,e)=>`Gebaut rund um ${a==='the commander'?'den Commander':a} mit bewährtem Kern: ${b} Ramp, ${c} Kartenziehen, ${d} Removal und ${e} Boardwipes.`],
 [/^(Tournament archetype (.+?): )?([A-Za-z-]+) (.*)deck with efficient threats and removal\.$/,(m,a,b,c,d)=>`${b?'Turnier-Archetyp '+b+': ':''}${c.split('-').map(x=>tx(x)).join('-')}-Deck ${d?'('+d.trim()+') ':''}mit effizienten Bedrohungen und Removal.`],
@@ -1020,6 +1022,7 @@ $('#scanres').addEventListener('click',e=>{
 $('#scanres').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;if(e.target.classList.contains('fon'))found[i].on=e.target.checked;if(e.target.classList.contains('fname'))found[i].name=e.target.value});
 function scanMode(){const v=document.querySelector('input[name=smode]:checked');return v?v.value:'phone'}
 (()=>{try{const m=localStorage.getItem('mb-smode');if(m)document.querySelectorAll('input[name=smode]').forEach(i=>i.checked=i.value===m)}catch(e){}})();
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('upgc')){const t=e.target.parentNode.querySelector('.upgc2');t.style.display=e.target.value==='?'?'':'none';if(e.target.value==='?')t.focus()}});
 $('#smode').addEventListener('change',()=>{try{localStorage.setItem('mb-smode',scanMode())}catch(e){}});
 $('#gal').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)scan(f);e.target.value=''});
 $('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)scan(f)});
@@ -1187,7 +1190,7 @@ function renderDeck(d,out,inSaved){
   ${d.strategy?`<p class="strat">${esc(d.strategy)}</p>`:''}
   ${d.precon?`<p class="small mute" style="margin-top:12px">Official precon · ${esc(d.precon.set)} · ${esc(String(d.precon.date||''))}${d.precon.source&&/^https:\/\//.test(d.precon.source)?` · <a href="${esc(d.precon.source)}" target="_blank" rel="noopener">Wizards decklist</a>`:''}</p>`:''}
   ${Array.isArray(d.changes)&&d.changes.length?`<div class="chg"><div class="sh"><strong>Changes from the precon</strong><span class="small mute">${d.changes.length} swaps${d.base&&dbReady()?' · new cards ≈ '+eur(upgradeCost(d)):''}</span></div><ul>${d.changes.map(x=>`<li>${x.out?`<span class="co" data-n>− ${esc(dn(String(x.out)))}</span> `:''}${x.in?`<span class="ci" data-n>+ ${esc(dn(String(x.in)))}</span>`:''}${x.why?`<span class="w">${esc(String(x.why))}</span>`:''}</li>`).join('')}</ul></div>`:''}
-  ${d.precon&&!d.base?`<div class="upg panel"><strong>Upgrade this precon</strong><p class="small mute" style="margin:4px 0 8px">Keeps the commander and theme, swaps the weakest cards and lists every change.</p><div class="addname"><input class="field upgb" type="text" placeholder="Budget for new cards, e.g. 50 €" autocomplete="off"><select class="field upgbr" aria-label="Target bracket"><option value="2">Bracket 2</option><option value="3" selected>Bracket 3</option><option value="4">Bracket 4</option></select></div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="autoupg">Auto-upgrade · free</button>${ai&&!STANDALONE?'<button class="btn" data-a="upg">Upgrade with AI</button>':''}</div></div>`:''}
+  ${d.precon&&!d.base?`<div class="upg panel"><strong>Upgrade this precon</strong><p class="small mute" style="margin:4px 0 8px">Keeps the theme, swaps the weakest cards and lists every change. You can also switch to a stronger commander.</p><label class="small" style="display:block;font-weight:700;margin:2px 0 4px">Commander</label><div class="addname" style="margin-bottom:8px"><select class="field upgc" aria-label="Commander"><option value="">Keep ${esc(d.commander)}</option><option value="?">Other commander…</option></select><input class="field upgc2" type="text" placeholder="Commander name" autocomplete="off" style="display:none"></div><div class="addname"><input class="field upgb" type="text" placeholder="Budget for new cards, e.g. 50 €" autocomplete="off"><select class="field upgbr" aria-label="Target bracket"><option value="2">Bracket 2</option><option value="3" selected>Bracket 3</option><option value="4">Bracket 4</option></select></div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="autoupg">Auto-upgrade · free</button>${ai&&!STANDALONE?'<button class="btn" data-a="upg">Upgrade with AI</button>':''}</div></div>`:''}
   ${pcHTML(d,!!ai&&!STANDALONE)}
   ${scoreHTML(d)}
   ${c.issues.length?`<div class="issues"><strong>Check this</strong><ul>${c.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:''}
@@ -1200,7 +1203,7 @@ function renderDeck(d,out,inSaved){
   <div style="margin-top:14px${ai&&!STANDALONE?'':';display:none'}"><label class="t" style="font-weight:700;display:block;margin-bottom:6px" for="adj-${esc(d.id)}">Change something</label>
   <div class="addname"><input class="field adj" id="adj-${esc(d.id)}" type="text" placeholder="e.g. more removal, cheaper, fewer combos"><button class="btn" data-a="adj">Change</button></div></div>
   </div>`;
-  out.dataset.id=d.id;out.__deck=d;
+  out.dataset.id=d.id;out.__deck=d;fillUpgCmd(out,d);
   const sc=out.querySelector('.score');if(sc)handTool(sc,d);
 }
 function onDeckClick(e){
@@ -1211,7 +1214,7 @@ function onDeckClick(e){
   if(a==='copy')copyText(deckText(d),b);
   if(a==='buy')copyText(check(d).missing.filter(x=>!isBasic(x.name)).map(x=>`${x.qty-Math.min(owned(x.name),x.qty)} ${x.name}`).join('\n'),b);
   if(a==='upg'){upgradePrecon(d,out);return}
-  if(a==='autoupg'){const box=out.querySelector('.upg');const nd=autoUpgrade(d,box.querySelector('.upgb').value.trim(),Number(box.querySelector('.upgbr').value));current=nd;location.hash='build';renderDeck(nd,$('#deckout'),false);$('#deckout').scrollIntoView({behavior:'smooth'});return}
+  if(a==='autoupg'){const box=out.querySelector('.upg');loadText().then(()=>{const nc=upgCmd(box);if(nc===false)return;const nd=autoUpgrade(d,box.querySelector('.upgb').value.trim(),Number(box.querySelector('.upgbr').value),nc);current=nd;location.hash='build';renderDeck(nd,$('#deckout'),false);$('#deckout').scrollIntoView({behavior:'smooth'})});return}
   if(a==='save'){if(String(d.id).startsWith('pre-'))d.id='d'+Date.now().toString(36);d.saved=true;const i=S.decks.findIndex(x=>x.id===d.id);if(i>=0)S.decks[i]=JSON.parse(JSON.stringify(d));else S.decks.unshift(JSON.parse(JSON.stringify(d)));save('decks');renderDeck(d,out,out.id==='deckview');renderDecks()}
   if(a==='edit'){editDeck(d);return}
   if(a==='pc'){askPC(d,out,out.id==='deckview');return}
@@ -1361,11 +1364,15 @@ async function renderPrecons(){
 $('#dtabs').addEventListener('change',()=>{const pre=val('dt')==='pre';$('#mydecks').style.display=pre?'none':'block';$('#prewrap').style.display=pre?'block':'none';$('#deckview').innerHTML='';if(pre)renderPrecons()});
 $('#preq').addEventListener('input',()=>renderPrecons());$('#precol').addEventListener('change',()=>renderPrecons());
 $('#prelist').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE.data.find(x=>x.id===b.dataset.pre);if(!p)return;const d=preDeck(p);renderDeck(d,$('#deckview'),false);$('#deckview').scrollIntoView({behavior:'smooth'})});
+function fillUpgCmd(out,d){const sel=out.querySelector('.upgc');if(!sel||sel.dataset.filled)return;sel.dataset.filled=1;
+  loadText().then(()=>{const other=sel.querySelector('option[value="?"]');for(const n of suggestCommanders(d,3)){const o=document.createElement('option');o.value=n;o.textContent='Switch to '+n;sel.insertBefore(o,other)}}).catch(()=>{})}
+function upgCmd(box){const v=box.querySelector('.upgc').value;if(v==='?'){const n=box.querySelector('.upgc2').value.trim();const f=n&&findCard(n);if(!f){notice(n?`"${n}" is not a card we know.`:'Type the new commander\'s name.');return false}if(!(DBX.rows[f.i][5]&16)){notice(`${f.name} can't be your commander.`);return false}return f.name}return v}
 function upgradePrecon(d,out){
   const box=out.querySelector('.upg'),bud=box.querySelector('.upgb').value.trim(),br=Number(box.querySelector('.upgbr').value);
+  const nc=upgCmd(box);if(nc===false)return;if(nc){const sw=swapCommander(d,nc);if(sw){sw.base=d.base||d.cards.map(c=>[c.name,c.qty]);sw.precon=d.precon;d=sw}}
   const base=d.base||d.cards.map(c=>[c.name,c.qty]);
-  const o={fmt:'commander',br,src:'any',cmd:d.commander,wish:`Upgrade of the official precon "${(d.precon||{}).name||d.name}"`,budget:bud,keepId:false,base,precon:d.precon};
-  const p=`You are an expert Magic: The Gathering deck builder. Upgrade this official Commander precon "${(d.precon||{}).name||d.name}" (${(d.precon||{}).set||''}). Keep its commander, theme and game plan, but make it clearly stronger and more consistent.\n${rules('commander',br)}\n${commanderBrief(d.commander)}${bud?`Budget for the cards you ADD: ${bud}${budgetNum(bud)?` = €${budgetNum(bud)} total for new cards (Cardmarket prices from search_cards/get_cards, field eur). Cards already in the precon are free.`:''}\n`:'No budget limit, but prefer good value.\n'}Make roughly 12-25 swaps; cut the weakest, off-plan and tapped lands first.\nCurrent precon list:\n${deckText(d)}\n`+OUT.replace('"warnings":','"changes":[{"out":"card removed","in":"card added","why":"max 10 words"}],"warnings":')+'\nList every swap in "changes". The cards list is the complete upgraded 100-card deck.';
+  const o={fmt:'commander',br,src:'any',cmd:d.commander,newCommander:d.newCommander,wish:`Upgrade of the official precon "${(d.precon||{}).name||d.name}"`,budget:bud,keepId:false,base,precon:d.precon};
+  const p=`You are an expert Magic: The Gathering deck builder. Upgrade this official Commander precon "${(d.precon||{}).name||d.name}" (${(d.precon||{}).set||''}). ${d.newCommander?`The player switches the commander from ${d.oldCommander} to ${d.newCommander}: rebuild the 99 around ${d.newCommander} while keeping the precon's theme. Cut cards that no longer fit the new commander or its colour identity. The old commander may stay in the 99 if it fits. Include the commander swap in "changes".`:'Keep its commander, theme and game plan, but make it clearly stronger and more consistent.'}\n${rules('commander',br)}\n${commanderBrief(d.commander)}${bud?`Budget for the cards you ADD: ${bud}${budgetNum(bud)?` = €${budgetNum(bud)} total for new cards (Cardmarket prices from search_cards/get_cards, field eur). Cards already in the precon are free.`:''}\n`:'No budget limit, but prefer good value.\n'}Make roughly ${d.newCommander?'15-30':'12-25'} swaps; cut the weakest, off-plan and tapped lands first.\nCurrent precon list:\n${deckText(d)}\n`+OUT.replace('"warnings":','"changes":[{"out":"card removed","in":"card added","why":"max 10 words"}],"warnings":')+'\nList every swap in "changes". The cards list is the complete upgraded 100-card deck.';
   location.hash='build';run(p,o,$('#deckout'));
 }
 function diffChanges(base,cards,ai){
@@ -1393,8 +1400,8 @@ function themesFrom(texts,wish){
   const words=(wl.match(/[a-zà-ÿ]{4,}/g)||[]).filter(w=>!STOP.has(w)&&!COLW[w]&&!GUILD[w]&&!tr.has(singular(w)));
   return {mech:[...new Set([...mech,...wmech])].slice(0,6),wmech,tribes:[...tribes].slice(0,3),words:words.slice(0,6)};
 }
-const GENERIC=new Set(['card draw','flying','attack','dies','tokens','discard','copy','sacrifice']);
-const POP=r=>r[6]?4-Math.log10(r[6]):-0.6;
+const GENERIC=new Set(['card draw','flying','attack','dies','discard','copy']);
+const POP=r=>r[6]?4-Math.log10(r[6])+0.55*r[4].length:-0.6;
 function synergy(r,text,th){
   let s=0;const t=r[1],tl=text.toLowerCase();
   for(const tb of th.tribes){if(new RegExp('\\b'+tb+'\\b').test(t))s+=4;else if(tl.includes(tb.toLowerCase()))s+=1.5}
@@ -1437,6 +1444,7 @@ async function autoBrew(o){
     const r=DBX.rows[i],f=r[5];if(f&64||BADTYPE.test(r[1])||cmdNames.has(r[0])||isBasic(r[0]))continue;
     if(isC&&!(f&1))continue;if(fmt==='standard'&&!(f&4))continue;if(fmt==='casual'&&!r[6]&&!(f&4))continue;
     if([...r[4]].some(k=>!id.includes(k)))continue;
+    if(id&&/\{C\}/.test(txt[i][0]||''))continue;
     if(o.src==='owned'&&!OQ(r[0]))continue;
     if(f&8&&gcLim===0)continue;
     const price=r[8]||0;if(price>maxCard&&!(o.src==='mixed'&&OQ(r[0])))continue;
@@ -1482,7 +1490,7 @@ async function autoBrew(o){
   const basicsOut={};if(!ncol){basicsOut.Wastes=basics}else{const tp=id.split('').reduce((s,k)=>s+pips[k],0)||1;let left=basics;id.split('').forEach((k,j)=>{const n=j===ncol-1?left:Math.max(Math.round(basics*pips[k]/tp),pips[k]>0?Math.ceil(basics*.12):0);const q=Math.min(left,n);basicsOut[BASIC[k]]=q;left-=q})}
   // budget: swap expensive picks for cheaper ones in the same role
   const cost=()=>[...chosen.values()].reduce((s,v)=>s+(o.src==='mixed'&&v.c.own?0:v.c.price*v.qty),0);
-  if(budgetAll){let guard=0;while(cost()>budgetAll*.97&&guard++<150){
+  if(budgetAll){let guard=0;while(cost()>budgetAll*.97-0.05*L&&guard++<150){
     const ex=[...chosen.values()].filter(v=>!(o.src==='mixed'&&v.c.own)).sort((a,b)=>b.c.price*b.qty-a.c.price*a.qty)[0];if(!ex||!ex.c.price)break;
     chosen.delete(ex.c.name);if(ex.c.gc)gcN--;
     const same=(ex.role==='land'?lands:pool).filter(c=>can(c)&&c.price<ex.c.price*.5&&(ex.role==='land'?(c.r[10]&&[...c.r[10]].filter(k=>id.includes(k)).length>=Math.min(2,ncol)):(ex.role==='synergy'||ex.role==='creature'||ex.role==='key'?true:c.roles&{ramp:1,draw:2,removal:4,wipes:8}[ex.role]))).sort((a,b)=>b.base-a.base)[0];
@@ -1501,23 +1509,52 @@ async function autoBrew(o){
     cards,tips:[isC?'Play ramp early, hold removal for real threats.':'Curve out with your cheapest threats.','Mulligan hands with fewer than 2 or more than 5 lands.'],
     warnings:['Built by Manabrew\'s rules from the card database, not by AI. Check the synergy picks and swap cards you don\'t like.'],themes:themeTxt,auto:true};
 }
-function autoUpgrade(d,bud,br){
+function deckTribe(cards){const n={};for(const c of cards){const f=findCard(c.name);if(!f||!/Creature|Kindred/.test(f.type)||!f.type.includes('—'))continue;for(const w of f.type.split('—')[1].trim().split(/\s+/))if(w.length>2&&!/^(Human|Soldier|Warrior|Wizard|Shaman|Druid|Rogue|Cleric|Scout|Advisor|Noble|Citizen)$/.test(w))n[w]=(n[w]||0)+c.qty}const t=Object.entries(n).sort((a,b)=>b[1]-a[1])[0];return t&&t[1]>=8?t[0]:''}
+function deckThemes(cards,cmdNames,wish){const th=themesFrom(cmdNames.map(n=>{const f=findCard(n);return f?DBX.txt[f.i][1]:''}),wish||'');const t=deckTribe(cards);if(t&&!th.tribes.includes(t))th.tribes.unshift(t);return th}
+function suggestCommanders(d,k){
+  const cur=String(d.commander).split(/\s*\+\s*/).map(n=>findCard(n)).filter(Boolean);if(!cur.length||!DBX.txt)return [];
+  const id='WUBRG'.split('').filter(x=>cur.some(c=>c.identity.includes(x))).join(''),curN=new Set(cur.map(c=>c.name));
+  const th=deckThemes(d.cards,[],'');const t0=themesFrom(cur.map(c=>DBX.txt[c.i][1]),'');th.mech=[...new Set([...th.mech,...t0.mech])];
+  const res=[];DBX.rows.forEach((r,i)=>{const f=r[5];if(!(f&16)||!(f&1)||f&64||curN.has(r[0])||/Background/.test(r[1]))return;if([...r[4]].some(x=>!id.includes(x)))return;
+    const syn=synergy(r,DBX.txt[i][1],th)+(th.tribes.some(tb=>new RegExp('\\b'+tb+'\\b').test(r[1]))?2:0);if(syn<3)return;
+    res.push({name:r[0],s:syn*1.4+POP(r)+(r[4].length===id.length?1:0)})});
+  return res.sort((a,b)=>b.s-a.s).slice(0,k||3).map(x=>x.name);
+}
+function swapCommander(d,newCmd){
+  const nc=findCard(newCmd);if(!nc)return null;const old=d.cards.filter(c=>c.cat==='Commander');
+  const cards=d.cards.filter(c=>c.cat!=='Commander'&&c.name!==nc.name).map(c=>({...c}));
+  cards.unshift({name:nc.name,qty:1,cat:'Commander',why:'New commander'});
+  for(const o of old){const f=findCard(o.name);if(f&&[...f.identity].every(x=>nc.identity.includes(x)))cards.push({name:o.name,qty:1,cat:catOf(f.type),why:'Former commander, still fits'})}
+  return {...d,commander:nc.name,cards,newCommander:nc.name,oldCommander:String(d.commander)};
+}
+function autoUpgrade(d,bud,br,newCmd){
+  if(newCmd){const sw=swapCommander(d,newCmd);if(sw){sw.base=d.base||d.cards.map(c=>[c.name,c.qty]);d=sw}}
   const lim=budgetNum(bud),cmds=String(d.commander).split(/\s*\+\s*/).map(n=>findCard(n)).filter(Boolean),id='WUBRG'.split('').filter(k=>cmds.some(c=>c.identity.includes(k))).join('');
-  const th=themesFrom(cmds.map(c=>DBX.txt[c.i][1]),'');const gcLim=(BR[br]||BR[3]).gc;
+  const th=deckThemes(d.cards,cmds.map(c=>c.name),'');const gcLim=(BR[br]||BR[3]).gc;
   const inDeck=new Set(d.cards.map(c=>c.name));let gcN=d.cards.filter(c=>isGC(c.name)).length,spent=0;
-  const val=r=>synergy(r,DBX.txt[DBX.byName.get(norm(r[0]))][1],th)+POP(r)*1.2;
+  const val=r=>{const t=DBX.txt[DBX.byName.get(norm(r[0]))][1];let v=synergy(r,t,th)+POP(r)*1.8;if(th.tribes.some(tb=>new RegExp('\\b'+tb+'\\b').test(r[1]))&&!th.tribes.some(tb=>t.toLowerCase().includes(tb.toLowerCase())))v-=1.5;return v};
   const cards=d.cards.map(c=>({...c}));const changes=[];
-  const weak=cards.filter(c=>c.cat!=='Commander'&&!/Land/.test((findCard(c.name)||{}).type||'')).map(c=>{const f=findCard(c.name);return {c,f,v:f?val(DBX.rows[f.i]):-5,role:f?DBX.rows[f.i][11]:0}}).sort((a,b)=>a.v-b.v);
-  const pool=[];DBX.rows.forEach((r,i)=>{if(!(r[5]&1)||r[5]&64||inDeck.has(r[0])||isBasic(r[0])||/Land/.test(r[1])||BADTYPE.test(r[1]))return;if([...r[4]].some(k=>!id.includes(k)))return;if(r[5]&8&&gcLim===0)return;pool.push({r,v:val(r),price:r[8]||0,gc:!!(r[5]&8),roles:r[11]})});
+  const offId=c=>{const f=findCard(c.name);return f&&[...f.identity].some(k=>!id.includes(k))};
+  for(let i=cards.length-1;i>=0;i--){const c=cards[i],f=findCard(c.name);if(c.cat!=='Commander'&&f&&/Land/.test(f.type)&&offId(c)){const b=BASIC[id[0]]||'Wastes';changes.push({out:c.name,in:b,why:'Fits the new colours'});const ex=cards.find(x=>x.name===b);if(ex){ex.qty+=c.qty;cards.splice(i,1)}else cards[i]={name:b,qty:c.qty,cat:'Land',why:'Basic land'}}}
+  let over=cards.reduce((s,c)=>s+c.qty,0)-100;
+  const weak=cards.filter(c=>c.cat!=='Commander'&&c.why!=='Former commander, still fits'&&!/Land/.test((findCard(c.name)||{}).type||'')).map(c=>{const f=findCard(c.name);return {c,f,v:f?(offId(c)?-99:val(DBX.rows[f.i])):-5,role:f?DBX.rows[f.i][11]:0,pop:f?POP(DBX.rows[f.i]):0,syn:f?synergy(DBX.rows[f.i],DBX.txt[f.i][1],th):0}}).filter(w=>w.v===-99||w.pop<1.7&&w.syn<4).sort((a,b)=>a.v-b.v);
+  while(over>0&&weak.length&&weak[0].v>-99){const w=weak.shift();const i=cards.indexOf(w.c);if(w.c.qty>1)w.c.qty--;else cards.splice(i,1);changes.push({out:w.c.name,in:'',why:'Room for the former commander'});over--}
+  const pool=[];DBX.rows.forEach((r,i)=>{if(!(r[5]&1)||r[5]&64||inDeck.has(r[0])||isBasic(r[0])||/Land/.test(r[1])||BADTYPE.test(r[1]))return;if(id&&/\{C\}/.test(DBX.txt[i][0]||''))return;if([...r[4]].some(k=>!id.includes(k)))return;if(r[5]&8&&gcLim===0)return;pool.push({r,v:val(r),price:r[8]||0,gc:!!(r[5]&8),roles:r[11]})});
   pool.sort((a,b)=>b.v-a.v);
-  for(const w of weak){if(changes.length>=20)break;
+  for(const w of weak){if(changes.length>=20+(newCmd?12:0)&&w.v>-99)break;
     const bit=[1,2,4,8].find(b=>w.role&b)||0;
-    const pick=pool.find(p=>!inDeck.has(p.r[0])&&(bit?p.roles&bit:true)&&p.v>w.v+1.2&&(!lim||spent+p.price<=lim)&&(!p.gc||gcN<gcLim));
-    if(!pick)continue;inDeck.add(pick.r[0]);if(pick.gc)gcN++;if(w.f&&isGC(w.f.name))gcN--;spent+=pick.price;
-    const i=cards.indexOf(w.c);cards[i]={name:pick.r[0],qty:1,cat:catOf(pick.r[1]),why:bit?{1:'Better ramp',2:'Better card draw',4:'Better removal',8:'Better board wipe'}[bit]:'Stronger synergy'};
-    changes.push({out:w.c.name,in:pick.r[0],why:bit?{1:'Better ramp',2:'Better card draw',4:'Better removal',8:'Better board wipe'}[bit]:'Stronger synergy'})}
+    if(!cards.includes(w.c))continue;const must=w.v===-99;const pick=pool.find(p=>!inDeck.has(p.r[0])&&(bit&&!must?p.roles&bit:true)&&(must||p.v>w.v+1.4)&&(!lim||spent+p.price<=lim||must&&p.price<2)&&(!p.gc||gcN<gcLim));
+    if(!pick){if(must){const i=cards.indexOf(w.c);const b=BASIC[id[0]]||'Wastes';cards[i]={name:b,qty:w.c.qty,cat:'Land',why:'Basic land'};changes.push({out:w.c.name,in:b,why:'Fits the new colours'})}continue}inDeck.add(pick.r[0]);if(pick.gc)gcN++;if(w.f&&isGC(w.f.name))gcN--;spent+=pick.price;
+    const ib=/\{T\}(, Sacrifice [^:]*)?: Add \{/.test(DBX.txt[DBX.byName.get(norm(pick.r[0]))][1])?1:([8,4,1,2].find(b=>pick.roles&b&&(b===bit||!bit))||0),wy=ib?{1:'Better ramp',2:'Better card draw',4:'Better removal',8:'Better board wipe'}[ib]:'Stronger synergy';
+    const i=cards.indexOf(w.c);cards[i]={name:pick.r[0],qty:1,cat:catOf(pick.r[1]),why:wy};
+    changes.push({out:w.c.name,in:pick.r[0],why:wy})}
   const base=d.base||d.cards.map(c=>[c.name,c.qty]);
-  return {...d,id:'d'+Date.now().toString(36),name:d.name+' (Auto-upgrade)',bracket:br,budget:bud,cards,base,changes:diffChanges(base,cards,changes),saved:false,auto:true,pros:[],cons:[],warnings:['Upgraded by Manabrew\'s rules (popularity, role and synergy), not by AI.'],created:Date.now()};
+  {let tot=cards.reduce((s,c)=>s+c.qty,0);const remN=()=>cards.filter(c=>{const f=findCard(c.name);return f&&DBX.rows[f.i][11]&4}).length;
+   while(tot<100){const p=pool.find(p=>!inDeck.has(p.r[0])&&(remN()<7?p.roles&4:true)&&(!lim||spent+p.price<=lim||p.price<2)&&(!p.gc||gcN<gcLim));
+     if(!p){const b=BASIC[id[0]]||'Wastes',ex=cards.find(x=>x.name===b);if(ex)ex.qty++;else cards.push({name:b,qty:1,cat:'Land',why:'Basic land'});tot++;continue}
+     inDeck.add(p.r[0]);if(p.gc)gcN++;spent+=p.price;const w=p.roles&4?'Better removal':'Stronger synergy';cards.push({name:p.r[0],qty:1,cat:catOf(p.r[1]),why:w});changes.push({out:'',in:p.r[0],why:w});tot++}}
+  if(d.newCommander)changes.unshift({out:d.oldCommander,in:d.newCommander,why:'New commander'});
+  return {...d,id:'d'+Date.now().toString(36),name:d.name+(d.newCommander?' · '+d.newCommander.split(',')[0]:'')+' (Auto-upgrade)',bracket:br,budget:bud,cards,base,changes:diffChanges(base,cards,changes),saved:false,auto:true,pros:[],cons:[],warnings:['Upgraded by Manabrew\'s rules (popularity, role and synergy), not by AI.'],created:Date.now()};
 }
 window.autoBrew=autoBrew;
 /* ---------- decks ---------- */

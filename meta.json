@@ -1,0 +1,556 @@
+{
+ "version": 1,
+ "updated": "2026-12-04",
+ "sources": [
+  {
+   "name": "MTGGoldfish Standard metagame",
+   "url": "https://www.mtggoldfish.com/metagame/standard",
+   "asOf": "2026-12-04"
+  },
+  {
+   "name": "Metagame Mentor (magic.gg), Standard primer",
+   "url": "https://magic.gg/news/metagame-mentor-the-top-standard-decks-for-september-2026s-rcqs",
+   "asOf": "2026-09"
+  },
+  {
+   "name": "MTGDecks Standard meta, last 2 months",
+   "url": "https://mtgdecks.net/import/mtgpulseredirect/2331",
+   "asOf": "2026-11-05"
+  },
+  {
+   "name": "MythicHub cEDH commanders (TopDeck.gg data), last 6 months",
+   "url": "https://mythichub.com/metagame/commanders",
+   "asOf": "2026-12-04"
+  },
+  {
+   "name": "Nerd Snack: #1 commander per colour identity (EDHREC data)",
+   "url": "https://nerdsnack.com/best-commander-for-every-color-combination/",
+   "asOf": "2026-10-24"
+  }
+ ],
+ "standard": [
+  {
+   "name": "Jund Sacrifice",
+   "colors": "BRG",
+   "keyCards": [
+    "Lively Dirge",
+    "Obsessive Pursuit",
+    "The Sackville-Bagginses"
+   ],
+   "share": 8.7
+  },
+  {
+   "name": "Azorius Momo",
+   "colors": "WU",
+   "keyCards": [
+    "Momo, Friendly Flier",
+    "Quantum Riddler",
+    "Practiced Offense",
+    "Springleaf Drum",
+    "Sage of the Skies",
+    "Starfield Shepherd",
+    "Daydream"
+   ],
+   "share": 7.9,
+   "plan": "Start fast with flying lifelinkers and win the damage race in the air."
+  },
+  {
+   "name": "4c Control",
+   "colors": "WUBR",
+   "keyCards": [
+    "Inevitable Defeat",
+    "Jeskai Revelation",
+    "Stock Up",
+    "Tablet of Discovery",
+    "Great Hall of the Biblioplex"
+   ],
+   "share": 6.6,
+   "plan": "Control the pace with removal, sweepers and card draw, then finish with powerful spells once the mana allows."
+  },
+  {
+   "name": "Mono-Green Landfall",
+   "colors": "G",
+   "keyCards": [
+    "Icetill Explorer",
+    "Mightform Harmonizer",
+    "Earthbender Ascension",
+    "Llanowar Elves",
+    "Sazh's Chocobo",
+    "Sapling Nursery",
+    "Mossborn Hydra",
+    "Ba Sing Se",
+    "Escape Tunnel",
+    "Fabled Passage"
+   ],
+   "share": 6.6,
+   "plan": "Trigger landfall several times a turn to power out big threats, with ways to win long games too."
+  },
+  {
+   "name": "Dimir Control",
+   "colors": "UB",
+   "keyCards": [
+    "The Theorist, Jace Beleren",
+    "Consult the Star Charts",
+    "Deadly Cover-Up"
+   ],
+   "share": 6.5
+  },
+  {
+   "name": "Dimir Midrange",
+   "colors": "UB",
+   "keyCards": [
+    "Kaito, Bane of Nightmares",
+    "Enduring Curiosity",
+    "Floodpits Drowner",
+    "Spyglass Siren",
+    "Requiting Hex",
+    "Duress"
+   ],
+   "share": 6.4,
+   "plan": "Disrupt with removal, discard and counterspells while pressuring with cheap evasive creatures and card advantage."
+  },
+  {
+   "name": "Selesnya Aggro",
+   "colors": "WG",
+   "keyCards": [
+    "Ouroboroid",
+    "Michelangelo, Weirdness to 11",
+    "Practiced Offense"
+   ],
+   "share": 5.6
+  },
+  {
+   "name": "Boros Momo",
+   "colors": "WR",
+   "keyCards": [
+    "Nova Hellkite",
+    "Momo, Friendly Flier",
+    "Sage of the Skies"
+   ],
+   "share": 4.8
+  },
+  {
+   "name": "Dimir Reanimator",
+   "colors": "UB",
+   "keyCards": [
+    "Deceit",
+    "Superior Spider-Man",
+    "Requiting Hex"
+   ],
+   "share": 4.7
+  },
+  {
+   "name": "Azorius Control",
+   "colors": "WU",
+   "keyCards": [
+    "The Theorist, Jace Beleren",
+    "Consult the Star Charts",
+    "Get Lost"
+   ],
+   "share": 4.6
+  },
+  {
+   "name": "Izzet Mission",
+   "colors": "UR",
+   "keyCards": [
+    "Flashback",
+    "Anthropological Mission",
+    "Sleight of Hand"
+   ],
+   "share": 4.0
+  },
+  {
+   "name": "Lifegain",
+   "colors": "WB",
+   "keyCards": [
+    "Enlightened Confidant",
+    "Haliya, Guided by Light",
+    "Lunar Convocation",
+    "Hinterland Sanctifier",
+    "Case of the Uneaten Feast",
+    "Amalia Benavides Aguirre"
+   ],
+   "share": 4.0,
+   "plan": "Gain life whenever creatures enter to trigger explore and card draw."
+  },
+  {
+   "name": "Izzet Spellementals",
+   "colors": "UR",
+   "keyCards": [
+    "Sunderflock",
+    "Eddymurk Crab",
+    "Hearth Elemental // Stoke Genius",
+    "Prismari Charm",
+    "Sleight of Hand",
+    "Colorstorm Stallion"
+   ],
+   "share": 3.5,
+   "plan": "Cast cheap instants and sorceries to fill the graveyard, enabling Elementals that make Sunderflock cheap to reset the board."
+  },
+  {
+   "name": "Selesnya Landfall",
+   "colors": "WG",
+   "keyCards": [
+    "Mightform Harmonizer",
+    "Icetill Explorer",
+    "Mossborn Hydra",
+    "Erode",
+    "Dyadrine, Synthesis Amalgam",
+    "Sazh's Chocobo",
+    "Sapling Nursery"
+   ],
+   "share": 3.1,
+   "plan": "Mono-Green Landfall with a white splash so Erode can disrupt threats or make extra landfall triggers."
+  },
+  {
+   "name": "Boros Dragons",
+   "colors": "WR",
+   "keyCards": [
+    "Smaug the Magnificent",
+    "Clarion Conqueror",
+    "Nova Hellkite"
+   ],
+   "share": 2.0
+  },
+  {
+   "name": "Mardu Discard",
+   "colors": "WBR",
+   "keyCards": [
+    "Iron-Shield Elf",
+    "Hardened Academic",
+    "Marauding Mako",
+    "Moonshadow",
+    "Cool but Rude",
+    "Bloodghast",
+    "Practiced Offense"
+   ],
+   "plan": "Turn discard into synergy to grow threats and deal aggressive damage, sometimes as early as turn three."
+  }
+ ],
+ "cedh": [
+  {
+   "commanders": [
+    "Kraum, Ludevic's Opus",
+    "Tymna the Weaver"
+   ],
+   "identity": "WUBR",
+   "share": 7.5,
+   "conversion": 28.1
+  },
+  {
+   "commanders": [
+    "Kinnan, Bonder Prodigy"
+   ],
+   "identity": "UG",
+   "share": 7.17,
+   "conversion": 27.0
+  },
+  {
+   "commanders": [
+    "Rograkh, Son of Rohgahh",
+    "Thrasios, Triton Hero"
+   ],
+   "identity": "URG",
+   "share": 5.1,
+   "conversion": 27.0
+  },
+  {
+   "commanders": [
+    "Rograkh, Son of Rohgahh",
+    "Silas Renn, Seeker Adept"
+   ],
+   "identity": "UBR",
+   "share": 4.63,
+   "conversion": 24.0
+  },
+  {
+   "commanders": [
+    "Sisay, Weatherlight Captain"
+   ],
+   "identity": "WUBRG",
+   "share": 4.46,
+   "conversion": 28.0
+  },
+  {
+   "commanders": [
+    "Thrasios, Triton Hero",
+    "Tymna the Weaver"
+   ],
+   "identity": "WUBG",
+   "share": 3.02,
+   "conversion": 27.9
+  },
+  {
+   "commanders": [
+    "Vivi Ornitier"
+   ],
+   "identity": "UR",
+   "share": 2.28,
+   "conversion": 23.1
+  },
+  {
+   "commanders": [
+    "Ral, Monsoon Mage // Ral, Leyline Prodigy"
+   ],
+   "identity": "UR",
+   "share": 2.07,
+   "conversion": 24.1
+  },
+  {
+   "commanders": [
+    "Magda, Brazen Outlaw"
+   ],
+   "identity": "R",
+   "share": 2.01,
+   "conversion": 30.6
+  },
+  {
+   "commanders": [
+    "Dargo, the Shipwrecker",
+    "Tymna the Weaver"
+   ],
+   "identity": "WBR",
+   "share": 1.9,
+   "conversion": 23.5
+  },
+  {
+   "commanders": [
+    "Crystal, Inhuman Princess"
+   ],
+   "identity": "WURG",
+   "share": 1.73,
+   "conversion": 26.6
+  },
+  {
+   "commanders": [
+    "Etali, Primal Conqueror // Etali, Primal Sickness"
+   ],
+   "identity": "RG",
+   "share": 1.67,
+   "conversion": 16.8
+  },
+  {
+   "commanders": [
+    "Ishai, Ojutai Dragonspeaker",
+    "Rograkh, Son of Rohgahh"
+   ],
+   "identity": "WUR",
+   "share": 1.6,
+   "conversion": 23.5
+  },
+  {
+   "commanders": [
+    "Thrasios, Triton Hero",
+    "Yoshimaru, Ever Faithful"
+   ],
+   "identity": "WUG",
+   "share": 1.57,
+   "conversion": 23.5
+  },
+  {
+   "commanders": [
+    "Nick Fury, Agent of S.H.I.E.L.D."
+   ],
+   "identity": "WUBRG",
+   "share": 1.56,
+   "conversion": 28.3
+  },
+  {
+   "commanders": [
+    "Tayam, Luminous Enigma"
+   ],
+   "identity": "WBG",
+   "share": 1.56,
+   "conversion": 22.0
+  },
+  {
+   "commanders": [
+    "Ob Nixilis, Captive Kingpin"
+   ],
+   "identity": "BR",
+   "share": 1.31,
+   "conversion": 20.8
+  },
+  {
+   "commanders": [
+    "Tivit, Seller of Secrets"
+   ],
+   "identity": "WUB",
+   "share": 1.14,
+   "conversion": 25.4
+  },
+  {
+   "commanders": [
+    "Winota, Joiner of Forces"
+   ],
+   "identity": "WR",
+   "share": 1.09,
+   "conversion": 17.9
+  },
+  {
+   "commanders": [
+    "Kefka, Court Mage // Kefka, Ruler of Ruin"
+   ],
+   "identity": "UBR",
+   "share": 1.08,
+   "conversion": 21.8
+  }
+ ],
+ "commander": [
+  {
+   "name": "Giada, Font of Hope",
+   "identity": "W",
+   "decks": 6174
+  },
+  {
+   "name": "Urza, Lord High Artificer",
+   "identity": "U",
+   "decks": 1674
+  },
+  {
+   "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
+   "identity": "B",
+   "decks": 3198
+  },
+  {
+   "name": "Krenko, Mob Boss",
+   "identity": "R",
+   "decks": 3127
+  },
+  {
+   "name": "Ghalta, Primal Hunger",
+   "identity": "G",
+   "decks": 2276
+  },
+  {
+   "name": "Zhulodok, Void Gorger",
+   "identity": "",
+   "decks": 2334
+  },
+  {
+   "name": "Kwia Vigorbloom",
+   "identity": "WG",
+   "decks": 4206
+  },
+  {
+   "name": "Ingris Stingerquill",
+   "identity": "BR",
+   "decks": 4204
+  },
+  {
+   "name": "Vivi Ornitier",
+   "identity": "UR",
+   "decks": 4194
+  },
+  {
+   "name": "Aerid Konstrari",
+   "identity": "RG",
+   "decks": 4161
+  },
+  {
+   "name": "Denzilore Fatehold",
+   "identity": "WU",
+   "decks": 4098
+  },
+  {
+   "name": "Niv-Mizzet, Ghost Counsel",
+   "identity": "WB",
+   "decks": 3978
+  },
+  {
+   "name": "Thorin, King of Durin's Folk",
+   "identity": "WR",
+   "decks": 2700
+  },
+  {
+   "name": "Lathril, Blade of the Elves",
+   "identity": "BG",
+   "decks": 2623
+  },
+  {
+   "name": "Kinnan, Bonder Prodigy",
+   "identity": "UG",
+   "decks": 2474
+  },
+  {
+   "name": "Yuriko, the Tiger's Shadow",
+   "identity": "UB",
+   "decks": 2331
+  },
+  {
+   "name": "Y'shtola, Night's Blessed",
+   "identity": "WUB",
+   "decks": 6659
+  },
+  {
+   "name": "Vraska, Soul of Stone",
+   "identity": "WUR",
+   "decks": 5876
+  },
+  {
+   "name": "Pantlaza, Sun-Favored",
+   "identity": "WRG",
+   "decks": 4583
+  },
+  {
+   "name": "Hearthhull, the Worldseed",
+   "identity": "BRG",
+   "decks": 4066
+  },
+  {
+   "name": "Teval, the Balanced Scale",
+   "identity": "UBG",
+   "decks": 4050
+  },
+  {
+   "name": "Edgar Markov",
+   "identity": "WBR",
+   "decks": 4044
+  },
+  {
+   "name": "Sauron, the Dark Lord",
+   "identity": "UBR",
+   "decks": 4026
+  },
+  {
+   "name": "Ms. Bumbleflower",
+   "identity": "WUG",
+   "decks": 3460
+  },
+  {
+   "name": "Miirym, Sentinel Wyrm",
+   "identity": "URG",
+   "decks": 2301
+  },
+  {
+   "name": "Jace, Multiverse Architect",
+   "identity": "WUBR",
+   "decks": 11616
+  },
+  {
+   "name": "Atraxa, Praetors' Voice",
+   "identity": "WUBG",
+   "decks": 3731
+  },
+  {
+   "name": "Kynaios and Tiro of Meletis",
+   "identity": "WURG",
+   "decks": 2107
+  },
+  {
+   "name": "Yidris, Maelstrom Wielder",
+   "identity": "UBRG",
+   "decks": 814
+  },
+  {
+   "name": "Saskia the Unyielding",
+   "identity": "WBRG",
+   "decks": 620
+  },
+  {
+   "name": "Tam, the Possibility",
+   "identity": "WUBRG",
+   "decks": 6629
+  }
+ ]
+}

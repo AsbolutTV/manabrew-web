@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Manabrew"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a1f21"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manabrew</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>window.MANABREW_APP=true</script>
+<style>
+/* VOICE: an alchemist's workbench for card players: magical, warm, precise, never kitsch.
+   IDEA: a potion brewery. Cards go into the cauldron, a deck comes out; mana is the glowing brew.
+   PICTURE: a dark bottle-glass panel with a glowing teal brew and mana-coloured bubbles rising, the scan viewfinder sitting in it.
+   COLOUR and TYPE: bottle-glass teal-black, glowing brew teal, copper fittings, WUBRG only as bubbles and pips; Fraunces display, DM Sans body.
+   LAYOUT: phone first: glass header, one calm column of glass-edged panels, frosted tab bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#edf3f1,#091315);--panel:light-dark(#fff,#10201f);--panel2:light-dark(#f4f8f7,#142826);--ink:light-dark(#0c1c1d,#e4f0ed);--mute:light-dark(#4d6264,#8fa8a5);--line:light-dark(#d3e1dd,#1f3836);--glass:#0a1a1b;--brew:light-dark(#0a8a77,#3fe0c5);--on-brew:light-dark(#fff,#03211c);--cu:light-dark(#a3542a,#e39361);--warn:light-dark(#9a4a00,#ffb36b);--ok:var(--brew);--shadow:light-dark(0 1px 2px rgba(10,40,40,.06),0 1px 2px rgba(0,0,0,.4)),light-dark(0 8px 24px -12px rgba(10,40,40,.18),0 12px 30px -14px rgba(0,0,0,.6))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s}
+.btn:active{transform:scale(.98)}.btn.pri{background:var(--brew);border-color:transparent;color:var(--on-brew);box-shadow:0 8px 22px -10px var(--brew),inset 0 1px 0 rgba(255,255,255,.25)}.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,.chip:has(input:focus-visible){outline:3px solid var(--brew);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.mute{color:var(--mute)}.small{font-size:14px}.wrap{max-width:720px;margin:0 auto;padding:18px 16px}
+.view{display:none}.view.on{display:block;animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.pip{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;flex:none;font:700 11px/1 "DM Sans",sans-serif;font-style:normal;box-shadow:inset 0 -2px 3px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.45),0 0 0 1px rgba(0,0,0,.12)}.pip.W{background:#f4ecc8;color:#5b4a1c}.pip.U{background:#2f83d6;color:#fff}.pip.B{background:#3a3436;color:#eee5e8}.pip.R{background:#de4b30;color:#fff}.pip.G{background:#2f9a57;color:#fff}.pip.C{background:#cfc9c1;color:#3d3833}.pip::after{content:"";width:62%;height:62%;background:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}.pip.W::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6.2c0 5-3.4 9.1-8 10.8-4.6-1.7-8-5.8-8-10.8V5z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8 3v6.2c0 5-3.4 9.1-8 10.8-4.6-1.7-8-5.8-8-10.8V5z'/%3E%3C/svg%3E")}.pip.U::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M2 7.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M2 12.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M2 17.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3C/g%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M2 7.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M2 12.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3Cpath d='M2 17.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'/%3E%3C/g%3E%3C/svg%3E")}.pip.B::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2.2c0 3-2.3 5.2-4.6 7.8 2.3 2.6 4.6 4.8 4.6 7.8V22H6v-2.2c0-3 2.3-5.2 4.6-7.8C8.3 9.4 6 7.2 6 4.2z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h12v2.2c0 3-2.3 5.2-4.6 7.8 2.3 2.6 4.6 4.8 4.6 7.8V22H6v-2.2c0-3 2.3-5.2 4.6-7.8C8.3 9.4 6 7.2 6 4.2z'/%3E%3C/svg%3E")}.pip.R::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5L4 14h6.5l-1.5 8.5L19 9.5h-6.5z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5L4 14h6.5l-1.5 8.5L19 9.5h-6.5z'/%3E%3C/svg%3E")}.pip.G::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='h'%3E%3Crect width='24' height='24' fill='white'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url%28%23h%29'%3E%3Cellipse cx='12.00' cy='6.40' rx='3.3' ry='4.7' transform='rotate%280 12.00 6.40%29'/%3E%3Cellipse cx='17.33' cy='10.27' rx='3.3' ry='4.7' transform='rotate%2872 17.33 10.27%29'/%3E%3Cellipse cx='15.29' cy='16.53' rx='3.3' ry='4.7' transform='rotate%28144 15.29 16.53%29'/%3E%3Cellipse cx='8.71' cy='16.53' rx='3.3' ry='4.7' transform='rotate%28216 8.71 16.53%29'/%3E%3Cellipse cx='6.67' cy='10.27' rx='3.3' ry='4.7' transform='rotate%28288 6.67 10.27%29'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.1'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3Cmask id='h'%3E%3Crect width='24' height='24' fill='white'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url%28%23h%29'%3E%3Cellipse cx='12.00' cy='6.40' rx='3.3' ry='4.7' transform='rotate%280 12.00 6.40%29'/%3E%3Cellipse cx='17.33' cy='10.27' rx='3.3' ry='4.7' transform='rotate%2872 17.33 10.27%29'/%3E%3Cellipse cx='15.29' cy='16.53' rx='3.3' ry='4.7' transform='rotate%28144 15.29 16.53%29'/%3E%3Cellipse cx='8.71' cy='16.53' rx='3.3' ry='4.7' transform='rotate%28216 8.71 16.53%29'/%3E%3Cellipse cx='6.67' cy='10.27' rx='3.3' ry='4.7' transform='rotate%28288 6.67 10.27%29'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.1'/%3E%3C/svg%3E")}.pip.C::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8.7 5v10L12 22l-8.7-5V7z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l8.7 5v10L12 22l-8.7-5V7z'/%3E%3C/svg%3E")}.pips{display:inline-flex;gap:3px;vertical-align:-4px}.chip .land{color:var(--mute);font-weight:400}
+.eyebrow{font-size:14px;font-weight:700;color:var(--cu);margin:0 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:radial-gradient(120% 140% at 10% 0%,#13393a 0%,var(--glass) 60%);color:#e9f5f2;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));border-bottom:1px solid #1c3b3a}
+.top .wrap{padding:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 10px rgba(63,224,197,.35))}
+.top h1{font-size:25px}.top h1 b{color:#3fe0c5;font-weight:700}
+.top .sub{font-size:12px;color:#9dbdb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cfe6e1;white-space:nowrap;flex:none;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:#3fe0c5;box-shadow:0 0 8px #3fe0c5}
+@media(max-width:560px){.top .sub{display:none}.status{font-size:0;gap:0;padding:9px}.top h1{font-size:22px}.brand svg{width:34px;height:34px}.brand{gap:8px}.langsw button{padding:6px 8px}}
+.brand{flex:1 1 auto;min-width:0}.brand>div{min-width:0}.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr{display:flex;align-items:center;gap:8px;flex:none}.langsw{display:inline-flex;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:2px}.langsw button{border:0;background:none;color:#cfe6e1;font:700 12px/1 'DM Sans',sans-serif;padding:7px 9px;border-radius:999px;cursor:pointer;min-height:30px}.langsw button[aria-pressed=true]{background:#3fe0c5;color:#03211c}
+.en{font-size:12px;color:var(--mute);font-weight:400}
+.notice{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(#fff3e8,#2b1d12);border:1px solid light-dark(#f5d6b8,#4a3220);color:var(--warn);font-size:14px;display:none}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <defs><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff0d6"/><stop offset="1" stop-color="#0e8f7d"/></linearGradient></defs>
+      <path d="M19 5h10M20 5v11.5L9.6 33.2A8 8 0 0 0 16.4 45h15.2a8 8 0 0 0 6.8-11.8L28 16.5V5" fill="none" stroke="#e39361" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13.2 30.5c4-2 7.6 1.2 11 0s6.4-2.1 10.6.2l2.6 4.3A6 6 0 0 1 32.2 43H15.8a6 6 0 0 1-5.2-9z" fill="url(#lq)"/>
+      <circle cx="19" cy="37" r="2" fill="#f4ecc8"/><circle cx="25" cy="39" r="1.6" fill="#2f83d6"/><circle cx="29.5" cy="35.5" r="1.8" fill="#de4b30"/><circle cx="23" cy="24" r="1.4" fill="#2f9a57"/><circle cx="26" cy="19.5" r="1.1" fill="#b9b3a8"/>
+    </svg>
+    <div><h1>Mana<b>brew</b></h1><div class="sub">Deck builder for Magic: The Gathering</div></div>
+  </div>
+  <div class="hr"><div class="langsw" id="langsw" role="group" aria-label="Language"><button data-l="de" aria-pressed="false">DE</button><button data-l="en" aria-pressed="false">EN</button></div><div class="status" id="status">Loading…</div></div>
+</div></header>
+
+<main class="wrap">
+<p class="notice" id="notice"></p>
+
+<!-- SCAN -->
+<style>
+.hero h2,.vh{font-size:clamp(30px,8vw,40px)}
+.lede{margin:8px 0 0;color:var(--mute);max-width:52ch}
+.shot{display:block;position:relative;aspect-ratio:63/88;max-height:62vh;margin:18px auto 16px;border-radius:26px;background:#0b1c1d;cursor:pointer;overflow:hidden;box-shadow:0 0 0 1px rgba(63,224,197,.28),0 24px 50px -22px rgba(4,40,36,.75),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .15s}
+.shot:active{transform:scale(.985)}
+.shot input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.shot .lbl{position:absolute;left:0;right:0;top:53%;text-align:center;padding:0 16%;pointer-events:none;color:#e9f5f2;line-height:1.3}
+.shot .lbl strong{display:block;font-family:Fraunces,serif;font-size:clamp(24px,7vw,30px);margin-bottom:4px}
+.shot .lbl span{font-size:14px;color:#a9cbc5}
+.bub{animation:rise 6s ease-in infinite}.bub:nth-child(2){animation-delay:1.2s}.bub:nth-child(3){animation-delay:2.4s}.bub:nth-child(4){animation-delay:3.6s}.bub:nth-child(5){animation-delay:4.8s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-330px);opacity:0}}
+.scanbusy{display:none;align-items:center;gap:14px;margin:12px 0}
+.scanbusy img{width:58px;height:80px;object-fit:cover;border-radius:8px;box-shadow:var(--shadow)}
+.spin{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--brew);border-radius:50%;animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(1turn)}}
+.found{display:grid;gap:8px;margin:12px 0}
+.frow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+.frow input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2)}
+.frow input[type=checkbox]{width:22px;height:22px;accent-color:var(--brew)}
+.frow .meta{font-size:13px;color:var(--mute);margin-top:3px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.step button{width:40px;height:40px;border:0;background:none;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.step span{min-width:24px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.addname{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.field{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);min-height:48px;box-shadow:inset 0 1px 2px light-dark(rgba(10,40,40,.04),rgba(0,0,0,.3))}
+.field::placeholder{color:light-dark(#8a9c9c,#5f7775)}
+</style>
+<section class="view hero" id="v-scan">
+  <p class="eyebrow">Step 1 · Gather ingredients</p>
+  <h2>Scan your cards</h2>
+  <p class="lede">Photograph one card or several laid flat. Manabrew reads the names, you check the list, and they go into your collection.</p>
+  <label class="shot" id="shot" aria-label="Take a photo of cards">
+    <svg viewBox="0 0 630 880" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#3fe0c5" stop-opacity=".55"/><stop offset=".55" stop-color="#127d70" stop-opacity=".18"/><stop offset="1" stop-color="#0b1c1d" stop-opacity="0"/></radialGradient>
+        <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47e6cb"/><stop offset=".25" stop-color="#16a58f"/><stop offset="1" stop-color="#06352f"/></linearGradient>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="630" height="880" fill="url(#glow)"/>
+      <path d="M0 760 C110 728 200 790 315 762 S520 726 630 758 V880 H0Z" fill="url(#liq)"/>
+      <path d="M0 760 C110 728 200 790 315 762 S520 726 630 758" fill="none" stroke="#9ff7e6" stroke-opacity=".7" stroke-width="3"/>
+      <g><circle class="bub" cx="150" cy="820" r="13" fill="#f4ecc8"/><circle class="bub" cx="250" cy="845" r="10" fill="#2f83d6"/><circle class="bub" cx="345" cy="828" r="15" fill="#3a3436" stroke="#7d7377" stroke-width="2"/><circle class="bub" cx="440" cy="850" r="11" fill="#de4b30"/><circle class="bub" cx="520" cy="822" r="12" fill="#2f9a57"/></g>
+      <rect x="40" y="40" width="550" height="800" rx="30" fill="url(#sheen)"/>
+      <g fill="none" stroke="#3fe0c5" stroke-width="7" stroke-linecap="round" opacity=".9"><path d="M80 170V100h70"/><path d="M480 100h70v70"/><path d="M550 640v70h-70"/><path d="M150 710H80v-70"/></g>
+      <g transform="translate(315 300)">
+        <circle r="92" fill="rgba(63,224,197,.08)" stroke="rgba(63,224,197,.35)" stroke-width="2"/>
+        <rect x="-62" y="-40" width="124" height="86" rx="20" fill="none" stroke="#e39361" stroke-width="7"/>
+        <path d="M-24 -40l8-16h32l8 16" fill="none" stroke="#e39361" stroke-width="7" stroke-linejoin="round"/>
+        <circle cy="3" r="25" fill="none" stroke="#3fe0c5" stroke-width="7"/><circle cy="3" r="9" fill="#3fe0c5"/>
+      </g>
+    </svg>
+    <span class="lbl"><strong>Tap to scan</strong><span>Opens your camera, or pick a photo</span></span>
+    <input type="file" id="cam" accept="image/*" capture="environment">
+  </label>
+  <div class="chips" id="smode" style="justify-content:center;margin-top:-4px">
+    <label class="chip"><input type="radio" name="smode" value="phone" checked>Read on phone · free, unlimited</label>
+    <label class="chip"><input type="radio" name="smode" value="ai">AI · best for messy photos</label>
+  </div>
+  <div class="row" style="justify-content:center;margin:2px 0 6px"><label class="btn sm-btn" style="display:inline-flex;align-items:center;cursor:pointer">Choose from gallery<input type="file" id="gal" accept="image/*" style="display:none"></label></div>
+  <div class="scanbusy" id="scanbusy"><img id="thumb" alt=""><div class="spin"></div><div><strong id="scanstep">Reading cards…</strong><div class="small mute">Usually a few seconds</div></div></div>
+  <div id="scanres"></div>
+  <div class="panel" style="margin-top:14px">
+    <strong>Add a card by name</strong>
+    <div class="addname"><div><input class="field" id="addname" type="text" placeholder="e.g. Sol Ring" autocomplete="off"></div><button class="btn" id="addbtn">Add</button></div><div id="addmsg"></div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<style>
+.colhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+.count{font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-weight:500;font-size:15px;box-shadow:var(--shadow);transition:background .15s,border-color .15s}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip:has(input:checked){border-color:var(--brew);background:light-dark(#e2f6f1,#0f3330);color:light-dark(#075f53,#7ff3de);font-weight:700}
+.clist{display:grid;gap:8px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 10px 10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.crow .n{font-weight:700;overflow-wrap:anywhere}.crow .t{font-size:13px;color:var(--mute)}
+.crow.btn{width:100%;text-align:left;min-height:64px;padding:12px 16px!important;font-weight:400}
+.empty{text-align:center;padding:30px 18px;color:var(--mute)}
+.empty a{color:var(--brew);font-weight:700}
+.confirm{display:none;margin-top:10px}
+</style>
+<section class="view" id="v-collection">
+  <p class="eyebrow">Your ingredients</p>
+  <div class="colhead"><h2 class="vh">Collection</h2><span class="count" id="colcount"></span></div>
+  <input class="field" id="q" type="search" placeholder="Search your cards" style="margin-top:14px">
+  <div class="chips" id="colfilter">
+    <label class="chip"><input type="checkbox" value="W"><i class="pip W" aria-hidden="true"></i>White <span class="land">· Plains</span></label>
+    <label class="chip"><input type="checkbox" value="U"><i class="pip U" aria-hidden="true"></i>Blue <span class="land">· Island</span></label>
+    <label class="chip"><input type="checkbox" value="B"><i class="pip B" aria-hidden="true"></i>Black <span class="land">· Swamp</span></label>
+    <label class="chip"><input type="checkbox" value="R"><i class="pip R" aria-hidden="true"></i>Red <span class="land">· Mountain</span></label>
+    <label class="chip"><input type="checkbox" value="G"><i class="pip G" aria-hidden="true"></i>Green <span class="land">· Forest</span></label>
+    <label class="chip"><input type="checkbox" value="C"><i class="pip C" aria-hidden="true"></i>Colourless</label>
+  </div>
+  <div class="clist" id="clist"></div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="copycol">Copy list</button><button class="btn" id="clearcol">Clear collection</button></div>
+  <details class="more panel" id="backup" style="margin-top:14px"><summary>Backup & transfer</summary>
+    <p class="small mute" style="margin:6px 0 10px">Move your collection and decks between devices, or between the Android app and the claude.ai version: copy the code here, paste it there.</p>
+    <div class="row"><button class="btn" id="bkcopy">Copy backup code</button></div>
+    <textarea class="field" id="bkin" placeholder="Paste a backup code here" style="margin-top:10px;min-height:70px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bkimport">Import</button><span class="small mute" id="bkmsg"></span></div>
+  </details>
+  <div class="confirm panel" id="clearconfirm"><p style="margin:0 0 10px">Delete every card in your collection? This can't be undone.</p><div class="row"><button class="btn pri" id="clearyes">Yes, delete all</button><button class="btn" id="clearno">Cancel</button></div></div>
+</section>
+
+<!-- BUILD -->
+<style>
+.form{display:grid;gap:18px;margin-top:16px}
+.form .lab,.form label.t{font-weight:700;display:block;margin-bottom:6px}
+.form .chips{margin:0}
+textarea.field{min-height:88px;padding-top:12px;resize:vertical}
+#buildbtn{width:100%;min-height:56px;font-size:17px}
+.busy{display:none;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.busy>div:nth-child(2){flex:1}
+.deck{margin-top:20px;padding:0;overflow:hidden}
+.deck>*{margin-left:18px;margin-right:18px}
+.deck h2{font-size:clamp(24px,6.5vw,30px)!important;margin:0!important;padding:22px 18px 4px;color:#e9f5f2;background:radial-gradient(120% 160% at 0% 0%,#13393a,var(--glass) 70%)}
+.dhead{margin:0!important;padding:8px 18px 18px;background:radial-gradient(120% 160% at 0% -60%,#13393a,var(--glass) 70%);display:flex;flex-wrap:wrap;gap:6px}
+.dhead .tag{white-space:normal;background:rgba(255,255,255,.08);color:#d7ebe7;border:1px solid rgba(255,255,255,.1)}
+.dhead .tag.ok{color:#5ff0d6}.dhead .tag.bad{color:#ffb36b}
+.deck>p{margin-top:14px!important}.deck .strat{font-size:17px;margin:16px 18px 0}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--panel2);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--warn)}
+.grp{margin-top:18px}.grp h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;border-bottom:2px solid var(--line)}
+.grp h3 span:last-child{font-family:"DM Sans",sans-serif;font-size:14px;font-weight:700;color:var(--cu)}
+.drow{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.drow:last-child{border-bottom:0}
+.drow .q{font-weight:700;text-align:right;color:var(--cu);font-variant-numeric:tabular-nums}.drow .w{display:block;font-size:13px;color:var(--mute)}
+.gc{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:light-dark(#fde7dc,#3a2214);color:var(--cu);white-space:nowrap;vertical-align:1px}
+.own{font-size:12px;font-weight:700;white-space:nowrap}.rc{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}.pr{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.own.y{color:var(--ok)}.own.n{color:var(--warn)}
+.issues{margin:14px 0;padding:12px 14px;border-radius:14px;background:light-dark(#fff3e8,#2b1d12);border:1px solid light-dark(#f5d6b8,#4a3220);color:var(--warn);font-size:15px}
+.issues ul,.tips ul{margin:6px 0 0;padding-left:20px}
+.tips{padding:14px 16px;border-radius:14px;background:var(--panel2)}
+.deck .row:last-of-type,.deck>div:last-child{margin-bottom:18px}
+.copybox{width:100%;min-height:140px;margin-top:8px;display:none}
+.chg{margin:16px 0;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}.chg .sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}.chg ul{margin:8px 0 0;padding-left:0;list-style:none}.chg li{padding:6px 0;border-bottom:1px solid var(--line)}.chg li:last-child{border-bottom:0}.chg .co{color:var(--warn);font-weight:700;margin-right:6px}.chg .ci{color:var(--ok);font-weight:700}.chg .w{display:block;font-size:13px;color:var(--mute)}
+.upg{margin:16px 0}.upg .addname{grid-template-columns:minmax(0,1fr) 8.5em}.prow .t{margin-top:2px}
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}@media(max-width:520px){.pc{grid-template-columns:minmax(0,1fr)}}
+.pcc{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}.pcc ul{margin:6px 0 0;padding-left:18px}.pcc li{margin:4px 0}
+.pcc.pro{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.pcc.pro strong{color:var(--ok)}.pcc.con{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}.pcc.con strong{color:var(--warn)}
+.pcsrc{font-size:11px;color:var(--mute);white-space:nowrap}
+.appcard{display:none;margin-top:14px}body.app .appcard{display:block}body.app #smode label:has(input[value=ai]),body.app #bmode label:has(input[value=ai]),body.noai #bmode label:has(input[value=ai]){display:none!important}
+.score{margin:16px 0;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.score .sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:8px}
+.sg{display:grid;gap:2px}
+.si{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto 4.6em;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.si:last-child{border-bottom:0}.sd{font-size:14px}.si.ok .sd{color:var(--ok)}.si.warn .sd{color:var(--warn)}.si.bad .sd{color:#e5484d}
+.sl{display:flex;align-items:center;gap:4px}.sl .pip{width:16px;height:16px}.sv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}.st2{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.curve{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;margin-top:12px;height:96px}
+.cb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}.cb i{display:block;width:100%;max-width:28px;background:var(--brew);border-radius:5px 5px 2px 2px;min-height:2px}.cn{font-size:12px;font-weight:700}.cl{font-size:12px;color:var(--mute)}
+.hc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hcard{display:flex;flex-direction:column;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-width:0;max-width:100%}.hcard b{font-size:14px;overflow-wrap:anywhere}.hcard small{font-size:12px;color:var(--mute)}.hcard.land{border-color:color-mix(in srgb,var(--cu) 50%,var(--line))}
+.mh{font-size:18px;margin:16px 0 6px}.mrow2{padding:8px 0;border-bottom:1px solid var(--line)}.mtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.msh{margin-left:auto;font-weight:700;color:var(--cu);font-variant-numeric:tabular-nums}.mbar{height:6px;border-radius:3px;background:var(--panel2);margin:6px 0 4px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--brew);border-radius:3px}#metabody a{color:var(--brew)}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--line);min-height:48px}
+.sugg button:last-child{border-bottom:0}.sugg button:hover,.sugg button:focus-visible{background:var(--panel2)}
+.sugg .sn{display:block;font-weight:700}.sugg .st{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sugg .pip{width:15px;height:15px}
+.dym{margin-top:10px;padding:10px 12px;border-radius:12px;background:light-dark(#fff3e8,#2b1d12);border:1px solid light-dark(#f5d6b8,#4a3220);color:var(--warn);font-size:14px;line-height:1.9}
+.sm-btn{min-height:34px;padding:0 12px;font-size:14px;border-radius:10px;box-shadow:none;margin-left:4px}.sm-btn.ghost{background:transparent}
+.dbinfo{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+<section class="view" id="v-build">
+  <p class="eyebrow">Brew a deck</p>
+  <h2 class="vh">Build a deck</h2>
+  <p class="lede">Auto-Brew builds a playable deck instantly from the card database, free and offline. AI Brew uses Claude for more creative decks.</p>
+  <p class="dbinfo">Loading the card database…</p>
+  <div class="form">
+    <div><span class="lab">Builder</span>
+      <div class="chips" id="bmode">
+        <label class="chip"><input type="radio" name="bmode" value="auto" checked>Auto-Brew · free, offline</label>
+        <label class="chip"><input type="radio" name="bmode" value="ai">AI Brew · uses your Claude account</label>
+      </div><p class="small mute" id="bmodedesc" style="margin:8px 0 0"></p></div>
+    <div><span class="lab">Format</span>
+      <div class="chips" id="fmt">
+        <label class="chip"><input type="radio" name="fmt" value="commander" checked>Commander · 100</label>
+        <label class="chip"><input type="radio" name="fmt" value="standard">Standard · 60</label>
+        <label class="chip"><input type="radio" name="fmt" value="casual">Casual · 60</label>
+      </div></div>
+    <div><span class="lab">Cards to use</span>
+      <div class="chips" id="src">
+        <label class="chip"><input type="radio" name="src" value="any" checked>Any cards</label>
+        <label class="chip"><input type="radio" name="src" value="owned">Only my collection</label>
+        <label class="chip"><input type="radio" name="src" value="mixed">My collection + a few buys</label>
+      </div></div>
+    <div id="cmdwrap"><label class="t" for="cmd">Commander <span class="mute small" style="font-weight:400">(optional, the AI picks one if empty)</span></label><div><input class="field" id="cmd" type="text" placeholder="e.g. Sauron, the Dark Lord" autocomplete="off"></div></div>
+    <div id="brwrap"><span class="lab">Bracket</span>
+      <div class="chips" id="br">
+        <label class="chip"><input type="radio" name="br" value="1">1 · Exhibition</label>
+        <label class="chip"><input type="radio" name="br" value="2" checked>2 · Core</label>
+        <label class="chip"><input type="radio" name="br" value="3">3 · Upgraded</label>
+        <label class="chip"><input type="radio" name="br" value="4">4 · Optimized</label>
+        <label class="chip"><input type="radio" name="br" value="5">5 · cEDH</label>
+      </div><p class="small mute" id="brdesc" style="margin:10px 0 0"></p></div>
+    <div id="metawrap" style="display:none"><label class="t" for="meta">Meta</label><select class="field" id="meta"></select><p class="small mute" id="metadesc" style="margin:8px 0 0"></p></div>
+    <div><label class="t" for="wish">Theme, strategy, wishes</label><textarea class="field" id="wish" placeholder="e.g. aggressive goblins, lots of tokens, easy for a beginner"></textarea></div>
+    <div><label class="t" for="budget">Budget <span class="mute small" style="font-weight:400">(optional)</span></label><input class="field" id="budget" type="text" placeholder="e.g. under €100 total" autocomplete="off"></div>
+    <div><button class="btn pri" id="buildbtn">Brew my deck</button><p class="small mute" id="buildhint" style="margin:8px 0 0"></p></div>
+  </div>
+  <details class="more panel" id="metainfo" style="display:none;margin-top:16px"><summary>See the current meta</summary><div id="metabody"></div></details>
+  <div class="busy" id="busy"><div class="spin"></div><div><strong id="busytxt">Building your deck…</strong><div class="small mute" id="busyn">Big decks take up to a minute</div></div><button class="btn" id="cancel">Cancel</button></div>
+  <div id="deckout"></div>
+  <div class="panel appcard" id="aicard"><strong>Want the AI version too? It runs on claude.ai</strong>
+    <p class="small" style="margin:6px 0 10px">It uses your own Claude account, so it opens in your browser. Everything else in this app works offline.</p>
+    <ol class="small" style="margin:0 0 12px;padding-left:20px"><li>Copy your backup code (button below) so the AI version knows your collection.</li><li>Open the AI deck builder and paste it under Cards → Backup & transfer.</li><li>Bring decks back the same way: copy the code there, import it here.</li></ol>
+    <div class="row"><a class="btn pri" id="aiopen" href="https://claude.ai/artifact/6EcbUu85NWhw5iF4RdzNGp" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open AI deck builder</a><button class="btn" id="bkcopy2">Copy backup code</button></div>
+    <p class="small mute" style="margin:10px 0 0">You need a Claude account, and the app's owner has to have shared Manabrew with you.</p>
+  </div>
+</section>
+
+<!-- CRAFT (manual builder) -->
+<style>
+.cbar{position:sticky;top:0;z-index:3;margin:16px -16px 0;padding:10px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:8px}
+.addrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+";display:inline-grid;place-items:center;width:26px;height:26px;margin-right:10px;border-radius:8px;background:var(--panel2);color:var(--brew);font-weight:700}
+details.more[open] summary::before{content:"−"}
+.mini{display:grid;gap:6px;max-height:320px;overflow:auto;margin-top:8px}
+.mini .crow{padding:6px 6px 6px 12px;box-shadow:none}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.mrow:last-child{border-bottom:0}
+.mrow .nm{overflow-wrap:anywhere}.mrow .sub2{display:block;font-size:12px}
+.mrow select{font-size:14px;min-height:36px;padding:4px 28px 4px 8px;border-radius:10px;width:auto}
+.step.sm button{width:34px;height:34px;font-size:18px}
+</style>
+<section class="view" id="v-craft">
+  <p class="eyebrow">Brew it yourself</p>
+  <h2 class="vh">Build by hand</h2>
+  <p class="lede">Pick every card yourself. Manabrew checks the rules as you go, no AI involved.</p>
+  <p class="dbinfo">Loading the card database…</p>
+  <div class="cbar" id="cbar"></div>
+  <div class="form">
+    <div><label class="t" for="mname">Deck name</label><input class="field" id="mname" type="text" placeholder="e.g. Eye of Sauron" autocomplete="off"></div>
+    <div><span class="lab">Format</span>
+      <div class="chips" id="mfmt">
+        <label class="chip"><input type="radio" name="mfmt" value="commander">Commander · 100</label>
+        <label class="chip"><input type="radio" name="mfmt" value="standard">Standard · 60</label>
+        <label class="chip"><input type="radio" name="mfmt" value="casual">Casual · 60</label>
+      </div></div>
+    <div id="mcmdwrap"><label class="t" for="mcmd">Commander</label><div><input class="field" id="mcmd" type="text" placeholder="e.g. Sauron, the Dark Lord" autocomplete="off"></div></div>
+    <div id="mbrwrap"><span class="lab">Bracket</span>
+      <div class="chips" id="mbr">
+        <label class="chip"><input type="radio" name="mbr" value="1">1 · Exhibition</label>
+        <label class="chip"><input type="radio" name="mbr" value="2">2 · Core</label>
+        <label class="chip"><input type="radio" name="mbr" value="3">3 · Upgraded</label>
+        <label class="chip"><input type="radio" name="mbr" value="4">4 · Optimized</label>
+        <label class="chip"><input type="radio" name="mbr" value="5">5 · cEDH</label>
+      </div><p class="small mute" id="mbrdesc" style="margin:10px 0 0"></p></div>
+    <div class="panel">
+      <strong>Add a card</strong>
+      <div class="addrow" style="margin-top:10px"><div><input class="field" id="madd" type="text" placeholder="Card name" autocomplete="off" aria-label="Card name"></div><input class="field" id="mqty" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Quantity"></div>
+      <div class="addrow2"><select class="field" id="mcat" aria-label="Card type"><option value="auto">Type: automatic</option><option>Creature</option><option>Planeswalker</option><option>Instant</option><option>Sorcery</option><option>Artifact</option><option>Enchantment</option><option>Battle</option><option>Land</option><option>Other</option></select><button class="btn pri" id="maddbtn">Add</button></div><div id="maddmsg"></div>
+      <p class="small mute" style="margin:8px 0 0">Start typing and pick from the suggestions. The type is filled in from the card database.</p>
+      <details class="more" id="fromcol"><summary>Add from my collection</summary>
+        <input class="field" id="mcolq" type="search" placeholder="Search your collection">
+        <div class="mini" id="mcol"></div></details>
+      <details class="more"><summary>Paste a decklist</summary>
+        <textarea class="field" id="mpaste" placeholder="1 Sol Ring&#10;1 Command Tower&#10;10 Swamp&#10;Works with Moxfield, Arena and Archidekt exports"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="mimport">Import list</button><span class="small mute" id="mimportmsg"></span></div></details>
+    </div>
+  </div>
+  <div id="missues"></div>
+  <div id="mlist" style="margin-top:8px"></div>
+  <div id="mscore" style="margin-top:16px"></div>
+  <div class="row" style="margin-top:18px"><button class="btn pri" id="msave">Save deck</button><button class="btn" id="mcopy">Copy list</button><button class="btn" id="mnew">New deck</button></div>
+</section>
+
+<!-- DECKS -->
+<section class="view" id="v-decks">
+  <p class="eyebrow">Your brews</p>
+  <h2 class="vh">Decks</h2>
+  <div class="chips" id="dtabs" style="margin-top:14px"><label class="chip"><input type="radio" name="dt" value="mine" checked>My decks</label><label class="chip"><input type="radio" name="dt" value="pre">Official precons</label></div>
+  <div id="mydecks"><div class="clist" id="dlist"></div></div>
+  <div id="prewrap" style="display:none"><input class="field" id="preq" type="search" placeholder="Search precons, commanders or sets">
+    <div class="chips" id="precol"><label class="chip"><input type="checkbox" value="W"><i class="pip W"></i></label><label class="chip"><input type="checkbox" value="U"><i class="pip U"></i></label><label class="chip"><input type="checkbox" value="B"><i class="pip B"></i></label><label class="chip"><input type="checkbox" value="R"><i class="pip R"></i></label><label class="chip"><input type="checkbox" value="G"><i class="pip G"></i></label></div>
+    <p class="small mute" id="precount" style="margin:0 0 8px"></p><div class="clist" id="prelist"></div></div>
+  <div id="deckview"></div>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:color-mix(in srgb,var(--panel) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700;border-radius:14px;transition:background .15s,color .15s}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:light-dark(#075f53,#7ff3de);background:light-dark(#dcf3ed,#0f3330)}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#scan" data-v="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><circle cx="12" cy="12" r="3.5"/></svg>Scan</a>
+  <a href="#collection" data-v="collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="3" width="11" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h9"/></svg>Cards</a>
+  <a href="#build" data-v="build"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M10.5 3v6L5 18.5A2 2 0 0 0 6.8 21.5h10.4a2 2 0 0 0 1.8-3L13.5 9V3"/><path d="M7.5 15h9"/></svg>Brew</a>
+  <a href="#craft" data-v="craft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>Build</a>
+  <a href="#decks" data-v="decks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M7 4h10"/></svg>Decks</a>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`]/g,"'").toLowerCase().replace(/\s+/g,' ').trim();
+const BASICS=new Set(['plains','island','swamp','mountain','forest','wastes','snow-covered plains','snow-covered island','snow-covered swamp','snow-covered mountain','snow-covered forest']);
+const isBasic=n=>BASICS.has(norm(n));
+const CATS=['Commander','Creature','Planeswalker','Instant','Sorcery','Artifact','Enchantment','Battle','Land','Other'];
+const MN={W:'White (Plains)',U:'Blue (Island)',B:'Black (Swamp)',R:'Red (Mountain)',G:'Green (Forest)',C:'Colourless'};
+const pip=k=>`<i class="pip ${esc(k)}" role="img" title="${esc(MN[k]||k)}" aria-label="${esc(MN[k]||k)}"></i>`;
+const PL={Commander:'Commander',Creature:'Creatures',Planeswalker:'Planeswalkers',Instant:'Instants',Sorcery:'Sorceries',Artifact:'Artifacts',Enchantment:'Enchantments',Battle:'Battles',Land:'Lands',Other:'Other'};
+/* Commander Brackets (beta). Game Changers list as of the 9 Feb 2026 update, checked Dec 2026. */
+const GCL=["Ad Nauseam","Ancient Tomb","Aura Shards","Biorhythm","Bolas's Citadel","Braids, Cabal Minion","Chrome Mox","Coalition Victory","Consecrated Sphinx","Crop Rotation","Cyclonic Rift","Demonic Tutor","Drannith Magistrate","Enlightened Tutor","Farewell","Field of the Dead","Fierce Guardianship","Force of Will","Gaea's Cradle","Gamble","Gifts Ungiven","Glacial Chasm","Grand Arbiter Augustin IV","Grim Monolith","Humility","Imperial Seal","Intuition","Jeska's Will","Lion's Eye Diamond","Mana Vault","Mishra's Workshop","Mox Diamond","Mystical Tutor","Narset, Parter of Veils","Natural Order","Necropotence","Notion Thief","Opposition Agent","Orcish Bowmasters","Panoptic Mirror","Rhystic Study","Seedborn Muse","Serra's Sanctum","Smothering Tithe","Survival of the Fittest","Teferi's Protection","Tergrid, God of Fright","Thassa's Oracle","The One Ring","The Tabernacle at Pendrell Vale","Underworld Breach","Vampiric Tutor","Worldly Tutor"];
+const GC=new Set(GCL.map(norm));
+const isGC=n=>{if(GC.has(norm(String(n).split(' // ')[0])))return true;const c=typeof findCard==='function'&&findCard(n);return !!(c&&c.flags&8)};
+const BR={
+  1:{name:'Exhibition',gc:0,desc:'Theme over winning, games run to turn 9 or later. No Game Changers, no mass land destruction, no chained extra turns, no two-card infinite combos.'},
+  2:{name:'Core',gc:0,desc:'Straightforward, unoptimised decks, games around turn 8+. No Game Changers, no mass land destruction, no chained extra turns, no two-card infinite combos.'},
+  3:{name:'Upgraded',gc:3,desc:'Strong synergy and card quality, games around turn 6+. Up to 3 Game Changers. No mass land destruction or chained extra turns. Two-card combos only as late-game finishers.'},
+  4:{name:'Optimized',gc:99,desc:'Fast, lethal and consistent, games can end around turn 4. Any number of Game Changers; combos, extra turns and land destruction allowed.'},
+  5:{name:'cEDH',gc:99,desc:'Competitive: built for the cEDH metagame with fast mana, free interaction and efficient combos. Anything legal goes.'}};
+const FMT={commander:{label:'Commander',size:100},standard:{label:'Standard',size:60},casual:{label:'Casual',size:60}};
+/* ---------- language (DE / EN) ---------- */
+let LANG=(()=>{try{const l=localStorage.getItem('mb-lang');if(l==='de'||l==='en')return l}catch(e){}return /^de/i.test(navigator.language||'')?'de':'en'})();
+const DE={
+'Deck builder for Magic: The Gathering':'Deckbuilder für Magic: The Gathering','Loading…':'Lädt…',
+'Step 1 · Gather ingredients':'Schritt 1 · Zutaten sammeln','Scan your cards':'Karten scannen',
+'Photograph one card or several laid flat. Manabrew reads the names, you check the list, and they go into your collection.':'Fotografiere eine oder mehrere flach liegende Karten. Manabrew liest die Namen, du prüfst die Liste, und sie landen in deiner Sammlung.',
+'Take a photo of cards':'Karten fotografieren','Tap to scan':'Zum Scannen tippen','Opens your camera, or pick a photo':'Öffnet die Kamera, oder wähl ein Foto',
+'Read on phone · free, unlimited':'Auf dem Handy lesen · gratis, unbegrenzt','AI · best for messy photos':'KI · am besten bei schwierigen Fotos',
+'Reading cards…':'Karten werden gelesen…','Usually a few seconds':'Dauert meist nur ein paar Sekunden','Add a card by name':'Karte per Name hinzufügen',
+'e.g. Sol Ring':'Kartenname','Add':'Hinzufügen','Your ingredients':'Deine Zutaten','Collection':'Sammlung','Search your cards':'Karten durchsuchen',
+'White':'Weiß','· Plains':'· Ebene','Blue':'Blau','· Island':'· Insel','Black':'Schwarz','· Swamp':'· Sumpf','Red':'Rot','· Mountain':'· Gebirge','Green':'Grün','· Forest':'· Wald','Colourless':'Farblos',
+'White (Plains)':'Weiß (Ebene)','Blue (Island)':'Blau (Insel)','Black (Swamp)':'Schwarz (Sumpf)','Red (Mountain)':'Rot (Gebirge)','Green (Forest)':'Grün (Wald)',
+'Copy list':'Liste kopieren','Clear collection':'Sammlung leeren',"Delete every card in your collection? This can't be undone.":'Alle Karten aus deiner Sammlung löschen? Das lässt sich nicht rückgängig machen.',
+'Yes, delete all':'Ja, alles löschen','Cancel':'Abbrechen','Let the AI brew':'Die KI braut','Build a deck':'Deck bauen',
+"Tell the AI what you want. It can use any card, or only the cards you've scanned.":'Sag der KI, was du willst. Sie kann jede Karte nutzen oder nur die, die du gescannt hast.',
+'Loading the card database…':'Kartendatenbank wird geladen…','Format':'Format','Cards to use':'Welche Karten','Any cards':'Alle Karten','Only my collection':'Nur meine Sammlung',
+'My collection + a few buys':'Meine Sammlung + ein paar Käufe','(optional, the AI picks one if empty)':'(optional, sonst wählt die KI einen)','e.g. Sauron, the Dark Lord':'z. B. Sauron, the Dark Lord',
+'Meta':'Meta','Theme, strategy, wishes':'Thema, Strategie, Wünsche','e.g. aggressive goblins, lots of tokens, easy for a beginner':'z. B. aggressive Goblins, viele Spielsteine, einsteigerfreundlich',
+'(optional)':'(optional)','e.g. under €100 total':'z. B. unter 100 € insgesamt','Brew my deck':'Deck brauen','See the current meta':'Aktuelles Meta ansehen',
+'Building your deck…':'Dein Deck wird gebraut…','Changing your deck…':'Dein Deck wird geändert…','Fixing the card count…':'Das Deck wird korrigiert…','Big decks take up to a minute':'Große Decks dauern bis zu einer Minute','Thinking…':'Denkt nach…','Cancelled.':'Abgebrochen.',
+'Brew it yourself':'Selbst brauen','Build by hand':'Von Hand bauen','Pick every card yourself. Manabrew checks the rules as you go, no AI involved.':'Wähl jede Karte selbst. Manabrew prüft dabei die Regeln, ganz ohne KI.',
+'Deck name':'Deckname','e.g. Eye of Sauron':'z. B. Saurons Auge','Add a card':'Karte hinzufügen','Card name':'Kartenname','Quantity':'Anzahl','Card type':'Kartentyp','Type: automatic':'Typ: automatisch',
+'Creature':'Kreatur','Instant':'Spontanzauber','Sorcery':'Hexerei','Artifact':'Artefakt','Enchantment':'Verzauberung','Battle':'Schlacht','Land':'Land','Other':'Sonstiges','Type…':'Typ…','Set type':'Typ festlegen',
+'Creatures':'Kreaturen','Planeswalkers':'Planeswalker','Instants':'Spontanzauber','Sorceries':'Hexereien','Artifacts':'Artefakte','Enchantments':'Verzauberungen','Battles':'Schlachten','Lands':'Länder',
+'Start typing and pick from the suggestions. The type is filled in from the card database.':'Tipp los und wähl aus den Vorschlägen. Der Typ kommt aus der Kartendatenbank.',
+'Add from my collection':'Aus meiner Sammlung hinzufügen','Search your collection':'Sammlung durchsuchen','Paste a decklist':'Deckliste einfügen',
+'1 Sol Ring\n1 Command Tower\n10 Swamp\nWorks with Moxfield, Arena and Archidekt exports':'1 Sol Ring\n1 Command Tower\n10 Swamp\nFunktioniert mit Exporten aus Moxfield, Arena und Archidekt',
+'Import list':'Liste importieren','Save deck':'Deck speichern','New deck':'Neues Deck','Your brews':'Deine Gebräue','Saved decks':'Gespeicherte Decks','Sections':'Bereiche',
+'Scan':'Scannen','Cards':'Karten','AI Brew':'KI','Build':'Bauen','Decks':'Decks','Language':'Sprache',
+'Synced':'Synchronisiert','Saved':'Gespeichert','Saved on device':'Auf dem Gerät gespeichert','Device only':'Nur auf dem Gerät','Offline':'Offline','Not saved':'Nicht gespeichert','Not saving':'Speichert nicht','Added':'Hinzugefügt',
+'Check the names. Untick anything wrong, fix typos, set how many you have.':'Prüf die Namen. Nimm falsche Häkchen raus, korrigier Tippfehler und stell die Anzahl ein.',
+'Add to collection':'Zur Sammlung hinzufügen','Discard':'Verwerfen','Missing a card? Ask the AI':'Fehlt eine Karte? Frag die KI','Ask the AI':'KI fragen','Ask the AI instead':'Stattdessen die KI fragen',
+'Not found in the card database':'Nicht in der Kartendatenbank gefunden','unsure':'unsicher','Keep card':'Karte behalten','Fewer':'Weniger','More':'Mehr','Remove one':'Eine entfernen','Add one':'Eine hinzufügen',
+'Scan the next ones, or open your collection.':'Scanne die nächsten oder öffne deine Sammlung.','No cards match.':'Keine Treffer.','Added by name':'Per Name hinzugefügt',
+'No cards yet. Scan some on the':'Noch keine Karten. Scanne welche im Tab','tab.':'.','No saved decks yet. Build one on the':'Noch keine gespeicherten Decks. Bau eins im Tab','Open':'Öffnen',
+'Check this':'Bitte prüfen','How to play it':'So spielst du es','Notes from the AI':'Hinweise der KI','Copy cards to buy':'Fehlende Karten kopieren','Edit':'Bearbeiten','Delete':'Löschen','Tap again to delete':'Zum Löschen nochmal tippen',
+'Change something':'Etwas ändern','e.g. more removal, cheaper, fewer combos':'z. B. mehr Removal, günstiger, weniger Combos','Change':'Ändern','✓ owned':'✓ vorhanden','to buy':'kaufen','Copied':'Kopiert','Legal':'Legal',
+'Reading card names on your phone…':'Kartennamen werden auf dem Handy gelesen…','The AI is reading your cards…':'Die KI liest deine Karten…','Getting the text reader ready…':'Texterkennung wird vorbereitet…','Reading card names…':'Kartennamen werden gelesen…',
+'Your collection is empty. Scan cards first.':'Deine Sammlung ist leer. Scanne zuerst Karten.','A 100-card deck from a small collection will lean on basic lands.':'Ein 100-Karten-Deck aus einer kleinen Sammlung braucht viele Standardländer.',
+'No cards yet. Add some above, pick from your collection, or paste a list.':'Noch keine Karten. Füg oben welche hinzu, nimm sie aus deiner Sammlung oder füg eine Liste ein.',
+'Your collection is empty.':'Deine Sammlung ist leer.','+ Add':'+ Hinzufügen','Add anyway':'Trotzdem hinzufügen','No cards found in that text.':'In dem Text wurden keine Karten gefunden.','Unsaved changes. Tap again':'Ungespeichert. Nochmal tippen',
+'No meta focus':'Kein Meta-Fokus','Build a deck to beat the current meta':'Deck gegen das aktuelle Meta bauen','Pick a popular commander for me':'Wähl mir einen beliebten Commander','Follow the cEDH meta':'Dem cEDH-Meta folgen',
+'The AI builds around answers to the top archetypes.':'Die KI baut gezielt Antworten auf die Top-Archetypen ein.',
+'Leave Commander empty and the AI picks one of the most-built commanders right now, matching your wishes.':'Lass den Commander leer, dann wählt die KI einen der aktuell meistgebauten Commander passend zu deinen Wünschen.',
+'The AI builds a competitive list in line with the commanders that are winning cEDH tournaments.':'Die KI baut eine kompetitive Liste nach dem Vorbild der Commander, die gerade cEDH-Turniere gewinnen.',
+'Standard':'Standard','cEDH (Bracket 5)':'cEDH (Bracket 5)','Most-built commander per colour combination':'Meistgebauter Commander pro Farbkombination','Sources:':'Quellen:',
+'Playability check':'Spielbarkeits-Check','Fills in as the deck grows':'Füllt sich, während das Deck wächst','Green = good · orange = borderline · red = fix it':'Grün = gut · Orange = grenzwertig · Rot = beheben',
+'Average mana value':'Durchschnittlicher Manawert','Ramp':'Ramp','Card draw':'Kartenziehen','Removal & interaction':'Removal & Interaktion','Board wipes':'Boardwipes',
+'White sources':'Weiße Quellen','Blue sources':'Blaue Quellen','Black sources':'Schwarze Quellen','Red sources':'Rote Quellen','Green sources':'Grüne Quellen','Mana curve':'Manakurve',
+'Draw a sample hand':'Probehand ziehen','New hand':'Neue Hand','Draw a card':'Karte ziehen',
+'Theme over winning, games run to turn 9 or later. No Game Changers, no mass land destruction, no chained extra turns, no two-card infinite combos.':'Thema vor Gewinnen, Partien gehen bis Zug 9 oder länger. Keine Game Changer, keine Massen-Landzerstörung, keine verketteten Extrazüge, keine unendlichen Zwei-Karten-Combos.',
+'Straightforward, unoptimised decks, games around turn 8+. No Game Changers, no mass land destruction, no chained extra turns, no two-card infinite combos.':'Geradlinige, nicht optimierte Decks, Partien um Zug 8+. Keine Game Changer, keine Massen-Landzerstörung, keine verketteten Extrazüge, keine unendlichen Zwei-Karten-Combos.',
+'Strong synergy and card quality, games around turn 6+. Up to 3 Game Changers. No mass land destruction or chained extra turns. Two-card combos only as late-game finishers.':'Starke Synergien und Kartenqualität, Partien um Zug 6+. Bis zu 3 Game Changer. Keine Massen-Landzerstörung oder verketteten Extrazüge. Zwei-Karten-Combos nur als späte Finisher.',
+'Fast, lethal and consistent, games can end around turn 4. Any number of Game Changers; combos, extra turns and land destruction allowed.':'Schnell, tödlich und konstant, Partien können um Zug 4 enden. Beliebig viele Game Changer; Combos, Extrazüge und Landzerstörung erlaubt.',
+'Competitive: built for the cEDH metagame with fast mana, free interaction and efficient combos. Anything legal goes.':'Kompetitiv: für das cEDH-Metagame gebaut, mit schnellem Mana, kostenloser Interaktion und effizienten Combos. Alles Legale ist erlaubt.',
+'No commander in the list.':'Kein Commander in der Liste.','More than two cards are marked as commander.':'Mehr als zwei Karten sind als Commander markiert.',
+"The card database couldn't load, so card names aren't checked right now.":'Die Kartendatenbank konnte nicht laden, deshalb werden Kartennamen gerade nicht geprüft.',
+"Card names, legality and prices come from the AI's own knowledge. Double-check before buying or playing in a tournament.":'Kartennamen, Legalität und Preise stammen aus dem Wissen der KI. Vor dem Kauf oder einem Turnier bitte nachprüfen.',
+'The AI is not available here, so AI Brew is off. Auto-Brew, scanning on your phone, the collection and building by hand all work. For AI Brew, open Manabrew on claude.ai while signed in.':'Die KI ist hier nicht verfügbar, KI-Brauen ist deshalb aus. Auto-Brauen, Scannen auf dem Handy, die Sammlung und Bauen von Hand funktionieren alle. Für KI-Brauen öffne Manabrew angemeldet auf claude.ai.',
+'AI scanning needs the AI. Open Manabrew on claude.ai, or use "Read on phone".':'KI-Scannen braucht die KI. Öffne Manabrew auf claude.ai oder nutze „Auf dem Handy lesen“.',
+'The AI is not available here. Open Manabrew on claude.ai while signed in.':'Die KI ist hier nicht verfügbar. Öffne Manabrew angemeldet auf claude.ai.',
+'Your collection is empty. Scan some cards first, or choose "Any cards".':'Deine Sammlung ist leer. Scanne zuerst ein paar Karten oder wähl „Alle Karten“.',
+"Your saved cards can't be reached right now. Changes made now won't be kept.":'Deine gespeicherten Karten sind gerade nicht erreichbar. Änderungen von jetzt werden nicht behalten.',
+"Your account can't save in this shared app, so your cards and decks are saved on this device instead. They won't sync to your other devices.":'Dein Konto kann in dieser geteilten App nicht speichern, deshalb werden deine Karten und Decks auf diesem Gerät gespeichert. Sie werden nicht mit deinen anderen Geräten synchronisiert.',
+'Saving failed on this device too. Your changes will be lost when you close the app.':'Speichern auf dem Gerät hat auch nicht geklappt. Deine Änderungen gehen beim Schließen verloren.',
+'Saving failed. Your last change may not be kept.':'Speichern fehlgeschlagen. Deine letzte Änderung wird eventuell nicht behalten.','Storage is full. Delete some decks or cards.':'Der Speicher ist voll. Lösch ein paar Decks oder Karten.',
+'The AI was not allowed. Tap the button again and allow access.':'Die KI wurde nicht erlaubt. Tipp nochmal auf den Button und erlaub den Zugriff.','Too many AI requests. Wait a minute and try again.':'Zu viele KI-Anfragen. Warte eine Minute und versuch es nochmal.',
+'Backup & transfer':'Sicherung & Übertragung','Move your collection and decks between devices, or between the Android app and the claude.ai version: copy the code here, paste it there.':'Übertrag deine Sammlung und Decks zwischen Geräten oder zwischen der Android-App und der claude.ai-Version: Code hier kopieren, dort einfügen.',
+'Copy backup code':'Sicherungscode kopieren','Builder':'Builder','Auto-Brew · free, offline':'Auto-Brauen · gratis, offline','AI Brew · uses your Claude account':'KI-Brauen · nutzt dein Claude-Konto','Brew':'Brauen','Brew a deck':'Deck brauen','Brewing your deck…':'Dein Deck wird gebraut…',
+'Auto-Brew builds a playable deck instantly from the card database, free and offline. AI Brew uses Claude for more creative decks.':'Auto-Brauen baut sofort ein spielbares Deck aus der Kartendatenbank, gratis und offline. KI-Brauen nutzt Claude für kreativere Decks.',
+'Builds from the card database by proven rules: role slots, mana base, bracket, budget and your collection. No AI, no usage limits.':'Baut aus der Kartendatenbank nach bewährten Regeln: Rollen-Slots, Manabasis, Bracket, Budget und deine Sammlung. Keine KI, keine Nutzungslimits.',
+'Claude builds the deck with the card database and the same checks. More creative, uses your Claude usage.':'Claude baut das Deck mit der Kartendatenbank und denselben Checks. Kreativer, verbraucht dein Claude-Kontingent.',
+'Want the AI version too? It runs on claude.ai':'Lust auf die KI-Version? Sie läuft auf claude.ai','Upgrade this precon':'Dieses Precon upgraden','Auto-upgrade · free':'Auto-Upgrade · gratis','Upgrade with AI':'Mit KI upgraden',
+'Ramp':'Ramp','Removal':'Removal','Board wipe':'Boardwipe','Mana fixing':'Mana-Fixing','Meta core card':'Meta-Kernkarte','Threat':'Bedrohung','Synergy':'Synergie','Basic land':'Standardland','Better ramp':'Besseres Ramp','Better card draw':'Besseres Kartenziehen','Better removal':'Besseres Removal','Better board wipe':'Besserer Boardwipe','Stronger synergy':'Stärkere Synergie',
+'Play ramp early, hold removal for real threats.':'Spiel Ramp früh und heb Removal für echte Bedrohungen auf.','Curve out with your cheapest threats.':'Leg deine günstigsten Bedrohungen der Reihe nach aus.','Mulligan hands with fewer than 2 or more than 5 lands.':'Nimm Mulligan bei weniger als 2 oder mehr als 5 Ländern.',
+"Built by Manabrew's rules from the card database, not by AI. Check the synergy picks and swap cards you don't like.":'Von Manabrews Regeln aus der Kartendatenbank gebaut, nicht von der KI. Prüf die Synergie-Karten und tausch aus, was dir nicht gefällt.',
+"Upgraded by Manabrew's rules (popularity, role and synergy), not by AI.":'Von Manabrews Regeln (Beliebtheit, Rolle, Synergie) aufgewertet, nicht von der KI.','No commander in your collection. Scan one, or pick "Any cards".':'Kein Commander in deiner Sammlung. Scanne einen oder wähl „Alle Karten“.','No fitting commander found.':'Kein passender Commander gefunden.','Auto-Brew failed.':'Auto-Brauen fehlgeschlagen.','My decks':'Meine Decks','Official precons':'Offizielle Precons','Search precons, commanders or sets':'Precons, Commander oder Sets suchen','Loading precons…':'Precons werden geladen…','No precons match.':'Keine Precons gefunden.','Changes from the precon':'Änderungen gegenüber dem Precon','Upgrade with the AI':'Mit der KI upgraden','Keeps the commander and theme, swaps the weakest cards and lists every change.':'Behält Commander und Thema, tauscht die schwächsten Karten und listet jede Änderung auf.','Budget for new cards, e.g. 50 €':'Budget für neue Karten, z. B. 50 €','Upgrade this precon':'Dieses Precon upgraden','Target bracket':'Ziel-Bracket','Wizards decklist':'Wizards-Deckliste','Pros':'Stärken','Cons':'Schwächen','from the numbers':'aus den Zahlen','Ask the AI for pros & cons':'KI nach Stärken & Schwächen fragen','Nothing stands out yet.':'Noch nichts Auffälliges.','No obvious weak spots.':'Keine offensichtlichen Schwächen.','No board wipes: weak against go-wide and token decks.':'Keine Boardwipes: schwach gegen breite Kreatur- und Spielstein-Decks.','Choose from gallery':'Aus der Galerie wählen','Paste a backup code here':'Sicherungscode hier einfügen','Import':'Importieren',"That isn't a valid Manabrew backup code.":'Das ist kein gültiger Manabrew-Sicherungscode.',
+'The AI deck builder runs on claude.ai':'Der KI-Deckbuilder läuft auf claude.ai','It uses your own Claude account, so it opens in your browser. Everything else in this app works offline.':'Er nutzt dein eigenes Claude-Konto und öffnet sich deshalb im Browser. Alles andere in dieser App funktioniert offline.',
+'Copy your backup code (button below) so the AI version knows your collection.':'Kopier deinen Sicherungscode (Button unten), damit die KI-Version deine Sammlung kennt.','Open the AI deck builder and paste it under Cards → Backup & transfer.':'Öffne den KI-Deckbuilder und füg ihn unter Karten → Sicherung & Übertragung ein.',
+'Bring decks back the same way: copy the code there, import it here.':'Decks holst du genauso zurück: Code dort kopieren, hier importieren.','Open AI deck builder':'KI-Deckbuilder öffnen',"You need a Claude account, and the app's owner has to have shared Manabrew with you.":'Du brauchst ein Claude-Konto, und der Besitzer der App muss Manabrew mit dir geteilt haben.',
+'Something went wrong with the AI.':'Bei der KI ist etwas schiefgelaufen.','The AI answer had no deck data.':'Die Antwort der KI enthielt keine Deckdaten.','That file is not an image I can read.':'Diese Datei ist kein lesbares Bild.','Could not load the text reader.':'Die Texterkennung konnte nicht geladen werden.'
+};
+const DEP=[
+[/^(\d+) cards? · (\d+) unique(?: · ≈ (.+))?$/,(m,a,b,c)=>`${a} ${a==='1'?'Karte':'Karten'} · ${b} verschiedene${c?' · ≈ '+c:''}`],
+[/^(\d+)\/(\d+) cards$/,'$1/$2 Karten'],[/^(\d+) owned$/,'$1 vorhanden'],[/^To buy ≈ (.+)$/,'Zu kaufen ≈ $1'],[/^(\d+) to fix$/,'$1 zu beheben'],
+[/^(\d+) in deck · (\d+) owned$/,'$1 im Deck · $2 vorhanden'],[/^(.*) · owned$/,'$1 · vorhanden'],
+[/^(Commander|Standard|Casual)( · B\d)? · (\d+) cards(.*)$/,'$1$2 · $3 Karten$4'],
+[/^Found (\d+) cards?$/,(m,a)=>`${a} ${a==='1'?'Karte':'Karten'} gefunden`],[/^Added (\d+) cards?\.$/,(m,a)=>`${a} ${a==='1'?'Karte':'Karten'} hinzugefügt.`],
+[/^Read as "(.+)", matched to this card$/,'Gelesen als „$1“, dieser Karte zugeordnet'],
+[/^No card names recognised\. ([\s\S]*?)Try one card at a time, flat, with good light and the name in focus\.$/,'Keine Kartennamen erkannt. $1Versuch eine Karte nach der anderen, flach, mit gutem Licht und scharfem Namen.'],
+[/^The text reader didn't work here \((.*)\)\.$/,'Die Texterkennung hat hier nicht funktioniert ($1).'],
+[/^(.*) Try a sharper photo with good light\.$/,(m,a)=>`${tx(a)} Versuch ein schärferes Foto mit gutem Licht.`],
+[/^Getting the text reader ready… (\d+)%$/,'Texterkennung wird vorbereitet… $1 %'],[/^Reading card names… (\d+)%$/,'Kartennamen werden gelesen… $1 %'],[/^Reading card names… \((\d+)\/(\d+)\)$/,'Kartennamen werden gelesen… ($1/$2)'],
+[/^Writing the list… (\d+)%$/,'Liste wird geschrieben… $1 %'],
+[/^"(.+)" isn't a card in the database\.( Did you mean)?$/,(m,a,b)=>`„${a}“ ist keine Karte in der Datenbank.${b?' Meintest du':''}`],
+[/^Imported (\d+) cards?\.(?: Not found, left in the box to fix: (.+)\.)?$/,(m,a,b)=>`${a} ${a==='1'?'Karte':'Karten'} importiert.${b?' Nicht gefunden, zum Korrigieren im Feld gelassen: '+b.replace(/\(did you mean (.+?)\?\)/g,'(meintest du $1?)')+'.':''}`],
+[/^Card database: ([\d,]+) cards from MTGJSON, updated (.+?)\.( Prices: cheapest Cardmarket listing per card\.)?$/,(m,a,b,c)=>`Kartendatenbank: ${a.replace(/,/g,'.')} Karten von MTGJSON, Stand ${b}.${c?' Preise: günstigstes Cardmarket-Angebot pro Karte.':''}`],
+[/^Card names, colours and legality are checked against the card database \(MTGJSON, (.+?)\)\. Prices are the cheapest Cardmarket listing per card \(any printing\) on (.+?), so a specific printing can cost more\.$/,'Namen, Farben und Legalität werden mit der Kartendatenbank geprüft (MTGJSON, $1). Preise sind das günstigste Cardmarket-Angebot pro Karte (beliebige Druckversion) vom $2, eine bestimmte Version kann mehr kosten.'],
+[/^Opening hands with 2–4 lands: (\d+)%$/,'Starthände mit 2–4 Ländern: $1 %'],[/^(\d+) lands?$/,(m,a)=>`${a} ${a==='1'?'Land':'Länder'}`],
+[/^in (\d+) cards( · keepable| · probably a mulligan| · too many lands, mulligan)?$/,(m,a,b)=>`in ${a} Karten${b?{' · keepable':' · behaltbar',' · probably a mulligan':' · eher Mulligan',' · too many lands, mulligan':' · zu viele Länder, Mulligan'}[b]:''}`],
+[/^Meta deck: (.+)$/,'Meta-Deck: $1'],
+[/^(Ramp|Card draw|Removal|Board wipe|Threat|Meta core card) \+ synergy$/,(m,a)=>tx(a)+' + Synergie'],
+[/^Built around (.+) with a proven core: (\d+) ramp, (\d+) card draw, (\d+) removal and (\d+) board wipes\.$/,(m,a,b,c,d,e)=>`Gebaut rund um ${a==='the commander'?'den Commander':a} mit bewährtem Kern: ${b} Ramp, ${c} Kartenziehen, ${d} Removal und ${e} Boardwipes.`],
+[/^(Tournament archetype (.+?): )?([A-Za-z-]+) (.*)deck with efficient threats and removal\.$/,(m,a,b,c,d)=>`${b?'Turnier-Archetyp '+b+': ':''}${c.split('-').map(x=>tx(x)).join('-')}-Deck ${d?'('+d.trim()+') ':''}mit effizienten Bedrohungen und Removal.`],
+[/^(\d+) of (\d+) precons$/,'$1 von $2 Precons'],[/^Showing 80 of (\d+)\. Search to narrow it down\.$/,'Zeige 80 von $1. Such, um einzugrenzen.'],[/^(\d+) swaps( · new cards ≈ (.+))?$/,(m,a,b,c)=>`${a} Tausche${c?' · neue Karten ≈ '+c:''}`],
+[/^Official precon · (.+)$/,'Offizielles Precon · $1'],[/^(.+) · (\d{4}) · ≈ Bracket (\d)(.*)$/,(m,a,b,c,d)=>`${a} · ${b} · ≈ Bracket ${c}${d.replace(/ owned$/,' vorhanden')}`],
+[/^Over budget: the new cards cost about (.+), your budget is (.+)\. Swap expensive additions for cheaper ones\.$/,'Über dem Budget: Die neuen Karten kosten etwa $1, dein Budget ist $2. Tausch teure Neuzugänge gegen günstigere.'],
+[/^Solid mana base: (\d+) lands and enough sources for every colour\.$/,'Solide Manabasis: $1 Länder und genug Quellen für jede Farbe.'],
+[/^Shaky (\w+) mana: only (\d+) sources \(aim for (\d+)\+\)\.$/,(m,a,b,c)=>`Wackliges ${({white:'weißes',blue:'blaues',black:'schwarzes',red:'rotes',green:'grünes'})[a]||a} Mana: nur ${b} Quellen (Ziel: ${c}+).`],
+[/^Few lands \((\d+)\): expect to miss land drops\.$/,'Wenige Länder ($1): Landdrops werden fehlen.'],[/^Many lands \((\d+)\): risk of drawing too few spells late\.$/,'Viele Länder ($1): später eventuell zu wenige Zauber.'],
+[/^Low curve \(average (.+)\): gets going early\.$/,'Niedrige Kurve (Ø $1): legt früh los.'],[/^High curve \(average (.+)\): slow starts\.$/,'Hohe Kurve (Ø $1): langsame Starts.'],
+[/^Lots of ramp \((\d+)\): reaches big plays fast\.$/,'Viel Ramp ($1): kommt schnell zu großen Zügen.'],[/^Little ramp \((\d+)\): big spells come late\.$/,'Wenig Ramp ($1): große Zauber kommen spät.'],
+[/^Strong card draw \((\d+)\): rarely runs out of gas\.$/,'Starkes Kartenziehen ($1): geht selten die Puste aus.'],[/^Little card draw \((\d+)\): can run out of cards\.$/,'Wenig Kartenziehen ($1): kann die Karten ausgehen lassen.'],
+[/^Plenty of answers \((\d+) removal and interaction cards\)\.$/,'Viele Antworten ($1 Removal- und Interaktionskarten).'],[/^Few answers \((\d+)\): struggles against fast or combo decks\.$/,'Wenige Antworten ($1): tut sich schwer gegen schnelle oder Combo-Decks.'],
+[/^(\d+) board wipes to reset the table\.$/,'$1 Boardwipes, um den Tisch zurückzusetzen.'],[/^Cheap to build \(about (.+)\)\.$/,'Günstig zu bauen (etwa $1).'],[/^Expensive \(about (.+)\)\.$/,'Teuer (etwa $1).'],
+[/^You already own (\d+)% of it\.$/,'Du besitzt schon $1 % davon.'],[/^You own only (\d+)% of it; the rest costs about (.+)\.$/,'Du besitzt nur $1 % davon; der Rest kostet etwa $2.'],
+[/^Backup code with (\d+) cards and (\d+) decks copied\.$/,'Sicherungscode mit $1 Karten und $2 Decks kopiert.'],[/^Imported: (\d+) cards and (\d+) decks updated or added\.$/,'Importiert: $1 Karten und $2 Decks aktualisiert oder hinzugefügt.'],
+[/^([\s\S]*?)\s*Meta as of (.+)\.$/,(m,a,b)=>`${a?tx(a.replace(/Core cards: /,'Kernkarten: '))+' ':''}Meta-Stand: ${b}.`],
+[/^Commander(s?): (.+)\. ([\d.]+)% of the cEDH meta, ([\d.]+)% top-cut rate\.$/,'Commander: $2. $3 % des cEDH-Metas, $4 % Top-Cut-Quote.'],
+[/^Snapshot from (.+)\. It doesn't update by itself between refreshes\.$/,'Stand vom $1. Aktualisiert sich zwischen den Updates nicht von selbst.'],
+[/^The deck has (\d+) cards\. It needs exactly (\d+)\.$/,'Das Deck hat $1 Karten. Es braucht genau $2.'],
+[/^(.+) appears (\d+) times\. Commander allows 1 copy\.$/,'$1 ist $2-mal drin. Im Commander ist nur 1 Exemplar erlaubt.'],[/^(.+) appears (\d+) times\. The limit is 4\.$/,'$1 ist $2-mal drin. Erlaubt sind höchstens 4.'],
+[/^(.+) is listed twice\.$/,'$1 steht doppelt in der Liste.'],[/^(\d+) cards? (?:are|is) not in your collection \(or not enough copies\)\.$/,'$1 Karte(n) nicht in deiner Sammlung (oder zu wenige Exemplare).'],
+[/^Not real card names \(check spelling\): (.+)\.$/,'Keine echten Kartennamen (Schreibweise prüfen): $1.'],[/^(.+) can't be a commander\.$/,'$1 kann kein Commander sein.'],
+[/^Outside your commander's colours \((\w+)\): (.+)\.$/,'Außerhalb der Farben deines Commanders ($1): $2.'],[/^Banned in Commander: (.+)\.$/,'Im Commander gebannt: $1.'],[/^Not legal in Commander: (.+)\.$/,'Im Commander nicht legal: $1.'],
+[/^Not legal in Standard right now: (.+)\.$/,'Aktuell nicht Standard-legal: $1.'],
+[/^Bracket (\d) allows no Game Changers, but the deck has (\d+): (.+)\.$/,'Bracket $1 erlaubt keine Game Changer, das Deck hat aber $2: $3.'],[/^Bracket (\d) allows (\d+) Game Changers, but the deck has (\d+): (.+)\.$/,'Bracket $1 erlaubt $2 Game Changer, das Deck hat aber $3: $4.'],
+[/^Over budget: the deck costs about (.+), your budget is (.+)\. Swap expensive cards for cheaper ones\.$/,'Über dem Budget: Das Deck kostet etwa $1, dein Budget ist $2. Tausch teure Karten gegen günstigere.'],
+[/^Over budget: the cards you'd need to buy cost about (.+), your budget is (.+)\. Swap expensive cards for cheaper ones\.$/,'Über dem Budget: Die Karten, die du kaufen müsstest, kosten etwa $1, dein Budget ist $2. Tausch teure Karten gegen günstigere.'],
+[/^Playability: (.+)$/,(m,a)=>'Spielbarkeit: '+tx(a)],
+[/^Only (\d+) lands: add lands \(aim for (.+)\)\.$/,'Nur $1 Länder: mehr Länder rein (Ziel: $2).'],[/^(\d+) lands is too many: cut some \(aim for (.+)\)\.$/,'$1 Länder sind zu viele: ein paar raus (Ziel: $2).'],
+[/^Average mana value (.+) is too high: swap expensive cards for cheaper ones \(aim for ≤ (.+)\)\.$/,'Durchschnittlicher Manawert $1 ist zu hoch: teure Karten gegen günstigere tauschen (Ziel: ≤ $2).'],
+[/^Only (\d+) ramp cards: add mana rocks or land ramp \(aim for (.+)\)\.$/,'Nur $1 Ramp-Karten: Manasteine oder Land-Ramp ergänzen (Ziel: $2).'],[/^Only (\d+) card-draw cards: add more \(aim for (.+)\)\.$/,'Nur $1 Karten zum Kartenziehen: mehr rein (Ziel: $2).'],
+[/^Only (\d+) removal\/interaction cards: add more \(aim for (.+)\)\.$/,'Nur $1 Removal-/Interaktionskarten: mehr rein (Ziel: $2).'],
+[/^Only (\d+) sources of (\w+) mana for (\d+) (\w+) symbols: add lands or rocks that make it \(aim for (.+)\)\.$/,(m,a,b,c,d,e)=>`Nur ${a} Quellen für ${({white:'weißes',blue:'blaues',black:'schwarzes',red:'rotes',green:'grünes'})[b]||b} Mana bei ${c} Symbolen: Länder oder Manasteine ergänzen, die es erzeugen (Ziel: ${e}).`]
+];
+function tx(s){
+  const m=String(s).match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core)return s;
+  if(DE[core]!=null)return m[1]+DE[core]+m[3];
+  for(const [re,rep] of DEP)if(re.test(core))return m[1]+core.replace(re,rep)+m[3];
+  return s;
+}
+const SKIP='[data-n],script,style,textarea,input,code,.dname';
+function trNode(n){
+  if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;
+    const en=n.__en!=null?n.__en:n.nodeValue;
+    if(LANG==='de'){const t=tx(en);if(t!==en){n.__en=en;if(n.nodeValue!==t)n.nodeValue=t}}else if(n.__en!=null&&n.nodeValue!==n.__en)n.nodeValue=n.__en;
+    return}
+  if(n.nodeType!==1||n.closest&&n.closest('[data-n],script,style'))return;
+  for(const a of ['placeholder','aria-label','title']){if(!n.hasAttribute(a))continue;n.__ena=n.__ena||{};const en=n.__ena[a]!=null?n.__ena[a]:n.getAttribute(a);
+    if(LANG==='de'){const t=tx(en);if(t!==en){n.__ena[a]=en;if(n.getAttribute(a)!==t)n.setAttribute(a,t)}}else if(n.__ena[a]!=null&&n.getAttribute(a)!==n.__ena[a])n.setAttribute(a,n.__ena[a])}
+  for(const c of n.childNodes)trNode(c);
+}
+const trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target)}});
+trObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+const dn=n=>{if(LANG!=='de')return n;const c=findCard(n);return c&&c.de?c.de:n};
+const nameHTML=n=>{const d=dn(n);return `<span data-n>${esc(d)}</span>${d!==n?` <span class="en" data-n>${esc(n)}</span>`:''}`};
+const L=()=>LANG==='de'?'de-DE':'en-GB';
+function setLang(l){
+  LANG=l;try{localStorage.setItem('mb-lang',l)}catch(e){}
+  document.documentElement.lang=l;document.querySelectorAll('#langsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  trNode(document.body);
+  if(OCR.worker&&OCR.lang!==l){try{OCR.worker.terminate()}catch(e){}OCR.worker=null;OCR.loading=null}
+  setDbInfo();
+  renderAll();renderMetaInfo&&META&&renderMetaInfo();
+  if(current&&$('#deckout .deck'))renderDeck(current,$('#deckout'),false);
+  const dv=$('#deckview');if(dv.dataset.id&&dv.innerHTML){const d=S.decks.find(x=>x.id===dv.dataset.id);if(d)renderDeck(d,dv,true)}
+}
+/* ---------- card database (MTGJSON) ---------- */
+const DBX={rows:null,meta:null,byName:new Map(),byFront:new Map(),byDe:new Map(),txt:null,loading:null};
+const catOf=t=>{t=String(t||'');for(const k of ['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'])if(t.includes(k))return k;return 'Other'};
+const rowObj=(r,i)=>r&&({i,name:r[0],type:r[1],mv:r[2],colors:r[3],identity:r[4],flags:r[5],rank:r[6],de:r[7],eur:r[8]||0});
+const EUR=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
+const eur=n=>EUR.format(n||0);
+const priceOf=n=>{const c=findCard(n);return c&&c.eur?c.eur:0};
+function deckCost(d){let all=0,buy=0,miss=0;for(const c of d.cards){const p=priceOf(c.name);if(!p&&!isBasic(c.name))miss++;all+=p*c.qty;if(!isBasic(c.name))buy+=p*Math.max(0,c.qty-owned(c.name))}return {all,buy,miss}}
+const budgetNum=b=>{const m=String(b||'').replace(/\./g,'').replace(',','.').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):0};
+function dbReady(){return !!DBX.rows}
+async function loadDB(){
+  if(DBX.loading)return DBX.loading;
+  DBX.loading=(async()=>{
+    try{
+      const res=await fetch('cards.json');if(!res.ok)throw new Error(res.status);
+      const arr=await res.json();DBX.meta=arr[0];DBX.rows=arr.slice(1);
+      DBX.rows.forEach((r,i)=>{const k=norm(r[0]);DBX.byName.set(k,i);if(r[0].includes(' // ')){const f=norm(r[0].split(' // ')[0]);if(!DBX.byFront.has(f))DBX.byFront.set(f,i)}if(r[7]){const d=norm(r[7]);if(!DBX.byDe.has(d))DBX.byDe.set(d,i);const df=norm(r[7].split(' // ')[0]);if(!DBX.byDe.has(df))DBX.byDe.set(df,i)}});
+      setDbInfo();
+      return true;
+    }catch(e){document.querySelectorAll('.dbinfo').forEach(x=>x.textContent="The card database couldn't load, so card names aren't checked right now.");return false}
+  })();
+  return DBX.loading;
+}
+function setDbInfo(){if(!DBX.rows)return;
+      document.querySelectorAll('.dbinfo').forEach(e=>e.textContent=`Card database: ${DBX.rows.length.toLocaleString('en')} cards from MTGJSON, updated ${new Date(DBX.meta.date+'T12:00:00').toLocaleDateString(L(),{day:'numeric',month:'short',year:'numeric'})}.${DBX.meta.priceDate?' Prices: cheapest Cardmarket listing per card.':''}`);
+}
+async function loadText(){
+  if(DBX.txt)return DBX.txt;
+  const res=await fetch('cards-text.json');const arr=await res.json();DBX.txt=arr.slice(1);return DBX.txt;
+}
+function findCard(name){
+  if(!DBX.rows||!name)return null;const k=norm(name);
+  const i=DBX.byName.get(k)??DBX.byFront.get(k)??DBX.byDe.get(k)??DBX.byFront.get(norm(String(name).split(' // ')[0]));
+  return i==null?null:rowObj(DBX.rows[i],i);
+}
+function lev(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let prev=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const cur=[i];let best=i;for(let j=1;j<=b.length;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));if(cur[j]<best)best=cur[j]}if(best>max)return max+1;prev=cur}
+  return prev[b.length];
+}
+function closest(name){
+  if(!DBX.rows||!name)return null;const q=norm(name),max=Math.max(2,Math.floor(q.length*.3));let best=null,bd=max+1;
+  for(let i=0;i<DBX.rows.length;i++){const r=DBX.rows[i];for(const n of [r[0],r[0].split(' // ')[0],r[7]]){if(!n)continue;const d=lev(q,norm(n),Math.min(bd,max));if(d<bd||(d===bd&&best&&(r[6]||1e9)<(DBX.rows[best][6]||1e9))){bd=d;best=i}}}
+  return best==null||bd>max?null:rowObj(DBX.rows[best],best);
+}
+function suggest(q,n,onlyCmd){
+  if(!DBX.rows)return [];q=norm(q);if(q.length<2)return [];
+  const out=[];
+  for(let i=0;i<DBX.rows.length;i++){
+    const r=DBX.rows[i];if(onlyCmd&&!(r[5]&16))continue;
+    const nm=norm(r[0]);let s=-1;
+    if(nm.startsWith(q))s=0;else if(nm.includes(' '+q))s=1;else if(nm.includes(q))s=2;else if(r[7]&&norm(r[7]).includes(q))s=3;
+    if(s<0)continue;if(owned(r[0]))s-=.5;
+    out.push([s,r[6]||1e9,i]);
+  }
+  out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  return out.slice(0,n||6).map(x=>rowObj(DBX.rows[x[2]],x[2]));
+}
+async function searchCards(o){
+  o=o||{};const txt=await loadText();const words=norm(o.query||'').split(' ').filter(Boolean);
+  const id=o.identity!=null?String(o.identity).toUpperCase().replace(/[^WUBRG]/g,''):null;
+  const ty=norm(o.type||''),fmt=o.format||'any',out=[];
+  for(let i=0;i<DBX.rows.length;i++){
+    const r=DBX.rows[i];
+    if(fmt==='commander'&&!(r[5]&1))continue;if(fmt==='standard'&&!(r[5]&4))continue;
+    if(id!=null&&[...r[4]].some(c=>!id.includes(c)))continue;
+    if(ty&&!norm(r[1]).includes(ty))continue;
+    if(o.maxMv!=null&&r[2]>o.maxMv)continue;
+    if(o.maxEur!=null&&!(r[8]>0&&r[8]<=o.maxEur))continue;
+    if(words.length){const hay=norm(r[0]+' '+r[1]+' '+txt[i][1]);if(!words.every(w=>hay.includes(w)))continue}
+    out.push(i);
+  }
+  out.sort((a,b)=>(DBX.rows[a][6]||1e9)-(DBX.rows[b][6]||1e9));
+  return {total:out.length,cards:out.slice(0,25).map(i=>{const r=DBX.rows[i],t=txt[i];return {name:r[0],cost:t[0],type:r[1],text:t[1].slice(0,240),stats:t[2]||undefined,eur:r[8]||undefined,gameChanger:!!(r[5]&8)||undefined}})};
+}
+const searchTool=()=>dbReady()?[{name:'search_cards',description:`Search the full Magic: The Gathering card database (${DBX.rows.length} cards, updated ${DBX.meta.date}, includes the newest sets). Returns up to 25 matching cards, most popular first, with mana cost, type, rules text and cheapest Cardmarket price in euros (eur). Use it to find real cards for the deck and to check exact names.`,inputSchema:{type:'object',properties:{query:{type:'string',description:'Words that must all appear in the name, type line or rules text, e.g. "orc token" or "draw a card"'},identity:{type:'string',description:'Colour identity the cards must fit inside, e.g. "UBR". Use the commander identity.'},type:{type:'string',description:'Type line filter, e.g. "creature", "instant", "legendary creature"'},maxMv:{type:'number',description:'Maximum mana value'},maxEur:{type:'number',description:'Maximum Cardmarket price in euros, to stay on budget'},format:{type:'string',enum:['commander','standard','any']}}},execute:async i=>searchCards(i)}]:[];
+/* ---------- playability check ---------- */
+function targets(d){
+  const c=d.format==='commander',b5=c&&Number(d.bracket)===5;
+  return c?{lands:b5?[27,35,24,40]:[35,39,32,42],ramp:[8,5],draw:[8,4],inter:[7,4],wipes:[1,0],mv:[3.6,4.3],size:100}
+          :{lands:[22,25,19,28],ramp:[0,0],draw:[0,0],inter:[4,2],wipes:[0,0],mv:[3.2,3.9],size:60};
+}
+function analyze(d){
+  if(!dbReady())return null;
+  const T=targets(d);let lands=0,nl=0,mvSum=0,ramp=0,draw=0,inter=0,wipes=0,unknown=0;const curve=[0,0,0,0,0,0,0,0],src={W:0,U:0,B:0,R:0,G:0},pips={W:0,U:0,B:0,R:0,G:0};
+  for(const x of d.cards){
+    const f=findCard(x.name);if(!f){unknown+=x.qty;continue}
+    const r=DBX.rows[f.i],q=x.qty,isLand=/Land/.test(f.type)&&!/^(Instant|Sorcery)/.test(f.type);
+    if(isLand)lands+=q;else{nl+=q;if(x.cat!=='Commander'){mvSum+=f.mv*q;curve[Math.min(7,Math.floor(f.mv))]+=q}}
+    for(const ch of (r[10]||''))if((isLand||(r[11]&1)))src[ch]+=q;
+    for(const ch of (r[9]||'')){const u=ch.toUpperCase();pips[u]+=(ch===u?1:.5)*q}
+    if(r[11]&1)ramp+=q;if(r[11]&2)draw+=q;if(r[11]&4)inter+=q;if(r[11]&8)wipes+=q;
+  }
+  const nlNoCmd=d.cards.filter(x=>x.cat!=='Commander').reduce((s,x)=>{const f=findCard(x.name);return s+(f&&!/Land/.test(f.type)?x.qty:0)},0);
+  const avg=nlNoCmd?mvSum/nlNoCmd:0,totalPips=Object.values(pips).reduce((a,b)=>a+b,0);
+  const st=(v,[g,r],dir)=>dir==='max'?(v<=g?'ok':v<=r?'warn':'bad'):(v>=g?'ok':v>=r?'warn':'bad');
+  const items=[];
+  const [lg,lh,lr,lrh]=T.lands;items.push({k:'lands',label:'Lands',value:lands,target:`${lg}–${lh}`,status:lands>=lg&&lands<=lh?'ok':lands>=lr&&lands<=lrh?'warn':'bad',fix:lands<lr?`Only ${lands} lands: add lands (aim for ${lg}–${lh}).`:`${lands} lands is too many: cut some (aim for ${lg}–${lh}).`});
+  items.push({k:'mv',label:'Average mana value',value:avg.toFixed(2),target:`≤ ${T.mv[0]}`,status:st(avg,T.mv,'max'),fix:`Average mana value ${avg.toFixed(2)} is too high: swap expensive cards for cheaper ones (aim for ≤ ${T.mv[0]}).`});
+  if(T.ramp[0])items.push({k:'ramp',label:'Ramp',value:ramp,target:`≥ ${T.ramp[0]}`,status:st(ramp,T.ramp),fix:`Only ${ramp} ramp cards: add mana rocks or land ramp (aim for ${T.ramp[0]}+).`});
+  if(T.draw[0])items.push({k:'draw',label:'Card draw',value:draw,target:`≥ ${T.draw[0]}`,status:st(draw,T.draw),fix:`Only ${draw} card-draw cards: add more (aim for ${T.draw[0]}+).`});
+  items.push({k:'inter',label:'Removal & interaction',value:inter,target:`≥ ${T.inter[0]}`,status:st(inter,T.inter),fix:`Only ${inter} removal/interaction cards: add more (aim for ${T.inter[0]}+).`});
+  if(T.wipes[0])items.push({k:'wipes',label:'Board wipes',value:wipes,target:`≥ ${T.wipes[0]}`,status:wipes>=T.wipes[0]?'ok':'warn',fix:''});
+  const need={};
+  for(const ch of 'WUBRG'){if(!pips[ch])continue;const share=pips[ch]/totalPips;const req=Math.min(lands||T.lands[0],Math.max(Math.round((lands||T.lands[0])*share),d.format==='commander'?8:6));need[ch]=req;
+    const s=src[ch];items.push({k:'src'+ch,label:`${MN[ch].split(' ')[0]} sources`,ch,value:s,target:`≥ ${req}`,status:s>=req?'ok':s>=req*.6?'warn':'bad',fix:`Only ${s} sources of ${MN[ch].split(' ')[0].toLowerCase()} mana for ${Math.round(pips[ch])} ${MN[ch].split(' ')[0].toLowerCase()} symbols: add lands or rocks that make it (aim for ${req}+).`})}
+  return {items,curve,avg,lands,size:d.cards.reduce((a,x)=>a+x.qty,0),T,unknown};
+}
+function playIssues(d){
+  const a=analyze(d);if(!a)return [];
+  if(a.size<a.T.size*.9)return [];
+  return a.items.filter(i=>i.status==='bad'&&i.fix).map(i=>'Playability: '+i.fix);
+}
+function scoreHTML(d){
+  const a=analyze(d);if(!a||!d.cards.length)return '';
+  const mx=Math.max(1,...a.curve),dot={ok:'●',warn:'●',bad:'●'};
+  return `<div class="score"><div class="sh"><strong>Playability check</strong><span class="small mute">${a.size<a.T.size*.9?'Fills in as the deck grows':'Green = good · orange = borderline · red = fix it'}</span></div>
+  <div class="sg">${a.items.map(i=>`<div class="si ${i.status}"><span class="sd">${dot[i.status]}</span><span class="sl">${i.ch?pip(i.ch)+' ':''}${esc(i.label)}</span><span class="sv">${esc(i.value)}</span><span class="st2">${esc(i.target)}</span></div>`).join('')}</div>
+  <div class="curve" aria-label="Mana curve">${a.curve.map((n,k)=>`<div class="cb"><span class="cn">${n||''}</span><i style="height:${Math.round(n/mx*56)}px"></i><span class="cl">${k===7?'7+':k}</span></div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn sm-btn" data-hand>Draw a sample hand</button><span class="small mute" data-odds></span></div><div class="hand" data-handbox></div></div>`;
+}
+function hyper(N,K,n,k){const C=(a,b)=>{if(b<0||b>a)return 0;let r=1;for(let i=1;i<=b;i++)r=r*(a-b+i)/i;return r};return C(K,k)*C(N-K,n-k)/C(N,n)}
+function handTool(root,d){
+  const lib=[];d.cards.filter(x=>x.cat!=='Commander').forEach(x=>{for(let i=0;i<x.qty;i++)lib.push(x.name)});
+  const isL=n=>{const f=findCard(n);return f&&/Land/.test(f.type)&&!/^(Instant|Sorcery)/.test(f.type)};
+  const K=lib.filter(isL).length,N=lib.length;
+  const odds=N>=7?[2,3,4].reduce((s,k)=>s+hyper(N,K,7,k),0):0;
+  const oddsEl=root.querySelector('[data-odds]');if(oddsEl)oddsEl.textContent=N>=7?`Opening hands with 2–4 lands: ${Math.round(odds*100)}%`:'';
+  let deck=[],hand=[];
+  const shuffle=()=>{deck=lib.slice();for(let i=deck.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}hand=deck.splice(0,7);draw()};
+  const draw=()=>{const box=root.querySelector('[data-handbox]');const l=hand.filter(isL).length;
+    box.innerHTML=`<div class="hc">${hand.map(n=>{const f=findCard(n);return `<span class="hcard${isL(n)?' land':''}"><b data-n>${esc(dn(n))}</b><small>${f?esc(f.type.split(' — ')[0])+(isL(n)?'':' · '+f.mv):''}</small></span>`}).join('')}</div>
+    <div class="row" style="margin-top:8px"><span class="small"><strong>${l} land${l===1?'':'s'}</strong> in ${hand.length} cards${hand.length===7?(l<2?' · probably a mulligan':l>5?' · too many lands, mulligan':' · keepable'):''}</span><button class="btn sm-btn" data-hnew>New hand</button><button class="btn sm-btn" data-hdraw ${deck.length?'':'disabled'}>Draw a card</button></div>`};
+  root.addEventListener('click',e=>{if(e.target.closest('[data-hand],[data-hnew]'))shuffle();else if(e.target.closest('[data-hdraw]')&&deck.length){hand.push(deck.shift());draw()}});
+}
+/* ---------- pros & cons ---------- */
+function autoPC(d){
+  const a=analyze(d);if(!a||a.size<a.T.size*.9)return {pros:[],cons:[]};
+  const T=a.T,get=k=>a.items.find(i=>i.k===k),P=[],C=[],num=k=>Number((get(k)||{}).value||0);
+  const lands=num('lands'),avg=a.avg,ramp=num('ramp'),draw=num('draw'),inter=num('inter'),wipes=num('wipes');
+  const srcBad=a.items.filter(i=>i.k.startsWith('src')&&i.status!=='ok');
+  if(get('lands').status==='ok'&&!srcBad.length)P.push(`Solid mana base: ${lands} lands and enough sources for every colour.`);
+  srcBad.forEach(i=>C.push(`Shaky ${i.label.replace(' sources','').toLowerCase()} mana: only ${i.value} sources (aim for ${i.target.replace('≥ ','')}+).`));
+  if(lands<T.lands[0])C.push(`Few lands (${lands}): expect to miss land drops.`);else if(lands>T.lands[1])C.push(`Many lands (${lands}): risk of drawing too few spells late.`);
+  if(avg<=T.mv[0]-.5)P.push(`Low curve (average ${avg.toFixed(2)}): gets going early.`);else if(avg>T.mv[0])C.push(`High curve (average ${avg.toFixed(2)}): slow starts.`);
+  if(T.ramp[0]){if(ramp>=T.ramp[0]+3)P.push(`Lots of ramp (${ramp}): reaches big plays fast.`);else if(ramp<T.ramp[0])C.push(`Little ramp (${ramp}): big spells come late.`)}
+  if(T.draw[0]){if(draw>=T.draw[0]+3)P.push(`Strong card draw (${draw}): rarely runs out of gas.`);else if(draw<T.draw[0])C.push(`Little card draw (${draw}): can run out of cards.`)}
+  if(inter>=T.inter[0]+3)P.push(`Plenty of answers (${inter} removal and interaction cards).`);else if(inter<T.inter[0])C.push(`Few answers (${inter}): struggles against fast or combo decks.`);
+  if(T.wipes[0]){if(wipes>=2)P.push(`${wipes} board wipes to reset the table.`);else if(wipes===0)C.push('No board wipes: weak against go-wide and token decks.')}
+  if(dbReady()){const k=deckCost(d);if(k.all&&k.all<=60)P.push(`Cheap to build (about ${eur(k.all)}).`);else if(k.all>=500)C.push(`Expensive (about ${eur(k.all)}).`);
+    if(S.cards.length){const own=d.cards.reduce((s,x)=>s+(isBasic(x.name)?x.qty:Math.min(owned(x.name),x.qty)),0),pct=Math.round(own/Math.max(1,a.size)*100);if(pct>=70)P.push(`You already own ${pct}% of it.`);else if(pct<=25&&k.buy>0)C.push(`You own only ${pct}% of it; the rest costs about ${eur(k.buy)}.`)}}
+  return {pros:P,cons:C};
+}
+function pcHTML(d,canAsk){
+  const au=autoPC(d),ap=Array.isArray(d.pros)?d.pros:[],ac=Array.isArray(d.cons)?d.cons:[];
+  if(!ap.length&&!ac.length&&!au.pros.length&&!au.cons.length)return canAsk?`<div class="pc"><button class="btn sm-btn" data-a="pc">Ask the AI for pros & cons</button></div>`:'';
+  const li=(t,auto)=>`<li>${esc(t)}${auto?' <span class="pcsrc">from the numbers</span>':''}</li>`;
+  return `<div class="pc"><div class="pcc pro"><strong>Pros</strong><ul>${ap.map(t=>li(t)).join('')}${au.pros.map(t=>li(t,1)).join('')||(!ap.length?'<li class="mute">Nothing stands out yet.</li>':'')}</ul></div>
+  <div class="pcc con"><strong>Cons</strong><ul>${ac.map(t=>li(t)).join('')}${au.cons.map(t=>li(t,1)).join('')||(!ac.length?'<li class="mute">No obvious weak spots.</li>':'')}</ul></div>
+  ${canAsk&&!ap.length&&!ac.length?'<div style="grid-column:1/-1"><button class="btn sm-btn" data-a="pc">Ask the AI for pros & cons</button></div>':''}</div>`;
+}
+async function askPC(d,out,inSaved){
+  if(!ai)return;const b=out.querySelector('[data-a=pc]');if(b){b.disabled=true;b.textContent='Thinking…'}
+  try{
+    const p=`You are an expert Magic: The Gathering player. Judge this ${FMT[d.format].label} deck${d.bracket?` (Commander Bracket ${d.bracket})`:''}.\nDeck list:\n${deckText(d)}\nReply with ONLY this JSON: {"pros":["3-5 short strengths"],"cons":["3-5 short weaknesses, including what it struggles against"]}`+(LANG==='de'?'\nWrite pros and cons in German (Deutsch). Card names stay in English.':'');
+    const r=await ai(p,{modelTier:'default'});const j=parseJSON(r.text);
+    d.pros=(Array.isArray(j.pros)?j.pros:[]).map(String).slice(0,6);d.cons=(Array.isArray(j.cons)?j.cons:[]).map(String).slice(0,6);
+    const i=S.decks.findIndex(x=>x.id===d.id);if(i>=0){S.decks[i].pros=d.pros;S.decks[i].cons=d.cons;save('decks')}
+    renderDeck(d,out,inSaved);
+  }catch(e){if(b){b.disabled=false;b.textContent='Ask the AI for pros & cons'}notice(aiError(e))}
+}
+/* meta snapshot */
+let META=null;
+async function loadMeta(){
+  try{
+    const r=await fetch('meta.json');if(!r.ok)return;const m=await r.json();
+    const ok=n=>!dbReady()||!!findCard(n);
+    m.standard=(m.standard||[]).map(a=>({...a,keyCards:(a.keyCards||[]).filter(n=>ok(n)&&(!dbReady()||(findCard(n).flags&4)))})).filter(a=>a.name&&a.keyCards.length);
+    m.cedh=(m.cedh||[]).filter(c=>(c.commanders||[]).length&&c.commanders.every(ok));
+    m.commander=(m.commander||[]).filter(c=>ok(c.name));
+    META=m;syncForm();renderMetaInfo();
+  }catch(e){}
+}
+const metaDate=d=>{try{return new Date(String(d).length===7?d+'-15T12:00:00':d+'T12:00:00').toLocaleDateString(L(),String(d).length===7?{month:'short',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
+function populateMeta(){
+  const sel=$('#meta'),f=val('fmt'),br=Number(val('br')),prev=sel.value;let opts=[['','No meta focus']];
+  if(META&&f==='standard'){opts.push(['std:beat','Build a deck to beat the current meta']);META.standard.forEach((a,i)=>opts.push(['std:'+i,`Meta deck: ${a.name}${a.share?` (${a.share}%)`:''}`]))}
+  if(META&&f==='commander'){opts.push(['cmd:pop','Pick a popular commander for me']);if(br>=4){opts.push(['cedh:all','Follow the cEDH meta']);META.cedh.forEach((c,i)=>opts.push(['cedh:'+i,`cEDH: ${c.commanders.map(n=>n.split(',')[0].split(' // ')[0]).join(' + ')} (${c.share}%)`]))}}
+  sel.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  sel.value=opts.some(o=>o[0]===prev)?prev:'';
+  $('#metawrap').style.display=META&&f!=='casual'?'block':'none';
+  describeMeta();
+}
+function describeMeta(){
+  const v=$('#meta').value,el=$('#metadesc');if(!META){el.textContent='';return}
+  const [k,i]=v.split(':');let t='';
+  if(k==='std'&&i!=='beat'){const a=META.standard[i];t=`${a.plan?a.plan+' ':''}Core cards: ${a.keyCards.join(', ')}.`}
+  else if(k==='std')t='The AI builds around answers to the top archetypes.';
+  else if(k==='cmd')t='Leave Commander empty and the AI picks one of the most-built commanders right now, matching your wishes.';
+  else if(k==='cedh'&&i==='all')t='The AI builds a competitive list in line with the commanders that are winning cEDH tournaments.';
+  else if(k==='cedh'){const c=META.cedh[i];t=`Commander${c.commanders.length>1?'s':''}: ${c.commanders.join(' + ')}. ${c.share}% of the cEDH meta, ${c.conversion}% top-cut rate.`}
+  el.textContent=(t?t+' ':'')+`Meta as of ${metaDate(META.updated)}.`;
+}
+function metaPrompt(o){
+  if(!META||!o.meta)return '';const [k,i]=o.meta.split(':');const date=metaDate(META.updated);
+  const stdList=()=>META.standard.map(a=>`- ${a.name}${a.share?` (${a.share}%)`:''}: ${a.keyCards.slice(0,5).join(', ')}`).join('\n');
+  if(k==='std'&&i==='beat')return `Current Standard meta (as of ${date}), top archetypes with meta share and key cards:\n${stdList()}\nBuild a deck that is well positioned against this meta: proactive enough to win, with main-deck answers to the most popular decks. Name the matchups it is good against in the strategy.\n`;
+  if(k==='std'){const a=META.standard[i];return `Build the current Standard meta archetype "${a.name}"${a.share?` (${a.share}% of the meta as of ${date})`:''}.${a.plan?' Game plan: '+a.plan:''}\nCore cards that tournament lists play: ${a.keyCards.join(', ')}. Complete it into a tuned 60-card list with Standard-legal cards (use search_cards).\n`}
+  if(k==='cmd')return `Most-built commanders right now (EDHREC, per colour identity): ${META.commander.map(c=>`${c.name} (${c.identity||'C'})`).join('; ')}.\nIf no commander is given, pick one of these that fits the player's wishes.\n`;
+  if(k==='cedh'){const top=META.cedh.slice(0,12).map(c=>`- ${c.commanders.join(' + ')} (${c.identity}): ${c.share}% of the meta, ${c.conversion}% top-cut rate`).join('\n');
+    const base=`Current cEDH meta (tournament data, last 6 months to ${date}):\n${top}\nBuild a competitive list in line with what wins: fast mana, free and cheap interaction, efficient tutors and a compact combo win. Game Changers are allowed.\n`;
+    if(i==='all')return base+'If no commander is given, choose one of the top commanders above.\n';
+    const c=META.cedh[i];return base+`Commander${c.commanders.length>1?'s (partners)':''}: ${c.commanders.join(' + ')}.\n`}
+  return '';
+}
+function renderMetaInfo(){
+  if(!META){$('#metainfo').style.display='none';return}
+  $('#metainfo').style.display='block';
+  const mx=Math.max(...META.standard.map(a=>a.share||0),1);
+  $('#metabody').innerHTML=`<p class="small mute" style="margin:6px 0 10px">Snapshot from ${metaDate(META.updated)}. It doesn't update by itself between refreshes.</p>
+  <h3 class="mh">Standard</h3>${META.standard.map(a=>`<div class="mrow2"><div class="mtop"><strong>${esc(a.name)}</strong> <span class="pips">${[...(a.colors||'C')].map(pip).join('')}</span>${a.share?`<span class="msh">${a.share}%</span>`:''}</div>${a.share?`<div class="mbar"><i style="width:${(a.share/mx*100).toFixed(1)}%"></i></div>`:''}<div class="small mute">${esc(a.keyCards.slice(0,4).join(' · '))}</div></div>`).join('')}
+  <h3 class="mh">cEDH (Bracket 5)</h3>${META.cedh.slice(0,10).map((c,i)=>`<div class="mrow2"><div class="mtop"><span class="mute">${i+1}.</span> <strong>${esc(c.commanders.join(' + '))}</strong> <span class="pips">${[...(c.identity||'C')].map(pip).join('')}</span><span class="msh">${c.share}%</span></div></div>`).join('')}
+  <h3 class="mh">Most-built commander per colour combination</h3><div class="small" style="line-height:1.9">${[...META.commander].sort((a,b)=>b.decks-a.decks).map(c=>`<span style="white-space:nowrap"><span class="pips">${[...(c.identity||'C')].map(pip).join('')}</span> ${esc(c.name)}</span>`).join(' · ')}</div>
+  <p class="small mute" style="margin-top:12px">Sources: ${META.sources.map(x=>/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`:esc(x.name)).join(' · ')}</p>`;
+}
+function cardInfo(n,full){
+  const f=findCard(n);if(!f)return null;const t=DBX.txt?DBX.txt[f.i]:null;
+  return {name:f.name,cost:t?t[0]:undefined,type:f.type,manaValue:f.mv,colorIdentity:f.identity||'C',text:t?(full?t[1]:t[1].slice(0,240)):undefined,stats:t&&t[2]?t[2]:undefined,eur:f.eur||undefined,
+    canBeCommander:!!(f.flags&16)||undefined,commanderLegal:!!(f.flags&1),standardLegal:!!(f.flags&4),gameChanger:!!(f.flags&8)||undefined};
+}
+async function getCards(i){await loadText();const names=(Array.isArray(i&&i.names)?i.names:[]).slice(0,15);const out=[],nf=[];for(const n of names){const c=cardInfo(n,true);if(c)out.push(c);else{const cl=closest(n);nf.push(cl?`${n} (did you mean ${cl.name}?)`:n)}}return {cards:out,notFound:nf}}
+function checkDeckTool(o){return i=>{
+  const cards=(Array.isArray(i&&i.cards)?i.cards:[]).filter(c=>c&&c.name).map(c=>{const f=findCard(c.name);const cat=c.cat==='Commander'?'Commander':(f?catOf(f.type):'Other');return {name:f?f.name:String(c.name),qty:Math.max(1,parseInt(c.qty)||1),cat}});
+  const d={format:o.fmt,bracket:o.br,src:o.src,budget:o.budget,cards};const c=check(d),a=analyze(d),k=deckCost(d);
+  return {total:c.total,required:c.size,problems:c.issues,playability:a?a.items.map(x=>`${x.label}: ${x.value} (target ${x.target}) ${x.status==='ok'?'OK':x.status==='warn'?'borderline':'FIX'}`):[],priceEur:Math.round(k.all*100)/100,toBuyEur:Math.round(k.buy*100)/100,verdict:c.issues.length?'fix the problems, then call check_deck again':'deck passes all checks'};
+}}
+function aiTools(o){
+  if(!dbReady())return [];
+  const t=searchTool();
+  t.push({name:'get_cards',description:'Full details for up to 15 exact card names at once: complete rules text, mana cost, colour identity, Cardmarket price, legality, Game Changer flag and whether it can be a commander. Use it instead of searching when you already know the names.',inputSchema:{type:'object',properties:{names:{type:'array',items:{type:'string'},description:'Exact English card names'}},required:['names']},execute:async i=>getCards(i)});
+  t.push({name:'check_deck',description:'Check a complete deck list exactly like the app will: card count, format legality, colour identity, bracket Game Changer limit, budget, land count, curve, ramp, card draw, interaction and coloured mana sources. Call it once with your finished list before answering; fix anything marked FIX or listed under problems.',inputSchema:{type:'object',properties:{cards:{type:'array',items:{type:'object',properties:{name:{type:'string'},qty:{type:'number'},cat:{type:'string'}},required:['name','qty']}}},required:['cards']},execute:async i=>checkDeckTool(o)(i)});
+  return t;
+}
+function commanderBrief(names){
+  const parts=String(names||'').split(/\s*\+\s*/).filter(Boolean),out=[];
+  for(const n of parts){const c=cardInfo(n,true);if(c)out.push(`- ${c.name} | ${c.cost||''} | ${c.type} | colour identity ${c.colorIdentity} | can be commander: ${c.canBeCommander?'yes':'NO'}\n  Rules text: ${c.text||''}${c.stats?` (${c.stats})`:''}`)}
+  return out.length?`Commander details from the card database (already verified, no need to look them up):\n${out.join('\n')}\n`:'';
+}
+/* suggestion dropdown */
+function attachSuggest(input,opts={}){
+  const box=document.createElement('div');box.className='sugg';box.hidden=true;input.parentNode.style.position='relative';input.after(box);
+  let list=[];
+  const close=()=>{box.hidden=true};
+  input.addEventListener('input',()=>{
+    list=suggest(input.value,6,opts.onlyCmd);
+    if(!list.length){close();return}
+    box.innerHTML=list.map((c,k)=>`<button type="button" data-k="${k}"><span class="sn">${nameHTML(c.name)}</span><span class="st">${[...(c.identity||'C')].map(pip).join('')} ${esc(c.type)}${c.eur?' · '+eur(c.eur):''}${owned(c.name)?' · owned':''}</span></button>`).join('');
+    box.hidden=false;
+  });
+  box.addEventListener('pointerdown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const c=list[b.dataset.k];input.value=c.name;close();if(opts.onPick)opts.onPick(c)});
+  input.addEventListener('blur',()=>setTimeout(close,150));
+  input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter')close()});
+}
+function didYouMean(el,name,onUse,onAnyway){
+  const c=closest(name);
+  el.innerHTML=`<div class="dym">"${esc(name)}" isn't a card in the database.${c?` Did you mean <button type="button" class="btn sm-btn" data-use>${esc(c.name)}</button>`:''} <button type="button" class="btn sm-btn ghost" data-any>Add anyway</button></div>`;
+  el.querySelector('[data-use]')?.addEventListener('click',()=>{el.innerHTML='';onUse(c.name)});
+  el.querySelector('[data-any]').addEventListener('click',()=>{el.innerHTML='';onAnyway(name)});
+}
+const fmtList=(a,n=6)=>a.slice(0,n).join(', ')+(a.length>n?` and ${a.length-n} more`:'');
+
+let S={cards:[],decks:[]},db=null,refs=null,ai=null,aiImages=false,storeMode='none',current=null,abort=null,found=[];
+
+/* ---------- storage ---------- */
+const timers={},writing={},again={};
+function setStatus(t){$('#status').textContent=t}
+function notice(t){const n=$('#notice');n.textContent=t||'';n.style.display=t?'block':'none'}
+function save(k){clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),500)}
+async function flush(k){
+  if(writing[k]){again[k]=true;return}
+  writing[k]=true;
+  try{
+    const body={[k]:JSON.parse(JSON.stringify(S[k])),updated:Date.now()};
+    if(storeMode==='db')await refs[k].set(body);
+    else if(storeMode==='local')localStorage.setItem('dw-'+k,JSON.stringify(body));
+    setStatus(storeMode==='db'?'Saved':'Saved on device');
+  }catch(e){
+    if(storeMode==='db'&&e&&(e.code==='invalid_argument'||e.code==='not_granted'||e.code==='revoked')){
+      storeMode='local';
+      try{for(const kk of ['cards','decks'])localStorage.setItem('dw-'+kk,JSON.stringify({[kk]:S[kk],updated:Date.now()}));setStatus('Device only');notice("Your account can't save in this shared app, so your cards and decks are saved on this device instead. They won't sync to your other devices.")}
+      catch(e2){setStatus('Not saved');notice('Saving failed on this device too. Your changes will be lost when you close the app.')}
+    }else{setStatus('Not saved');notice(e&&e.code==='quota_exceeded'?'Storage is full. Delete some decks or cards.':'Saving failed. Your last change may not be kept.')}
+  }
+  writing[k]=false;
+  if(again[k]){again[k]=false;flush(k)}
+}
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))])}
+async function init(){
+  const C=window.claude;
+  let user=null;
+  if(C&&C.use){
+    try{[db,user,ai]=await Promise.all([C.use('db'),C.use('user'),C.use('sample')])}catch(e){}
+  }
+  let uid=null;
+  if(user){try{uid=await user.id()}catch(e){}}
+  if(db&&uid){
+    try{
+      let migrate=false;const base=db.collection('data/users/'+uid);
+      refs={cards:base.doc('collection'),decks:base.doc('decks')};
+      const [a,b]=await withTimeout(Promise.all([refs.cards.get(),refs.decks.get()]),10000);
+      if(a.exists)S.cards=(a.data().cards||[]).slice();
+      if(b.exists)S.decks=(b.data().decks||[]).slice();
+      try{if(!a.exists&&!b.exists){const la=JSON.parse(localStorage.getItem('dw-cards')||'null'),lb=JSON.parse(localStorage.getItem('dw-decks')||'null');if(la&&la.cards&&la.cards.length){S.cards=la.cards;migrate=true}if(lb&&lb.decks&&lb.decks.length){S.decks=lb.decks;migrate=true}}}catch(e){}
+      storeMode='db';setStatus('Synced');if(migrate){save('cards');save('decks')}
+    }catch(e){storeMode='none';setStatus('Offline');notice("Your saved cards can't be reached right now. Changes made now won't be kept.")}
+  }else{
+    try{
+      const a=JSON.parse(localStorage.getItem('dw-cards')||'null'),b=JSON.parse(localStorage.getItem('dw-decks')||'null');
+      if(a)S.cards=a.cards||[];if(b)S.decks=b.decks||[];
+      storeMode='local';setStatus('Device only');
+    }catch(e){storeMode='none';setStatus('Not saving')}
+  }
+  loadDB().then(ok=>{if(ok){enrichCollection();renderAll()}loadMeta()});
+  if(ai){try{const l=await ai.limits();aiImages=!!(l&&l.images)}catch(e){aiImages=false}}
+  if(!ai||STANDALONE){document.body.classList.add('noai');document.querySelectorAll('input[name=bmode]').forEach(i=>i.checked=i.value==='auto')}
+  syncBmode();
+  if(!ai&&!STANDALONE)notice('The AI is not available here, so AI Brew is off. Auto-Brew, scanning on your phone, the collection and building by hand all work. For AI Brew, open Manabrew on claude.ai while signed in.');
+  renderAll();
+}
+
+/* ---------- AI helpers ---------- */
+function parseJSON(t){
+  t=String(t||'').replace(/```(?:json)?/gi,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<a)throw new Error('The AI answer had no deck data.');
+  return JSON.parse(t.slice(a,b+1));
+}
+function aiError(e){
+  if(e&&e.name==='AbortError')return 'Cancelled.';
+  if(e&&e.code==='not_granted')return 'The AI was not allowed. Tap the button again and allow access.';
+  if(e&&e.code==='rate_limited')return 'Too many AI requests. Wait a minute and try again.';
+  return (e&&e.message)?e.message:'Something went wrong with the AI.';
+}
+
+/* ---------- on-phone scanning (OCR, no AI) ---------- */
+const OCR={worker:null,loading:null,lastFile:null};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the text reader.'));document.head.appendChild(s)})}
+async function ocrWorker(onProg){
+  if(OCR.worker)return OCR.worker;
+  if(!OCR.loading)OCR.loading=(async()=>{
+    const base=new URL('ocr/',location.href).href;
+    if(!window.Tesseract)await loadScript(base+'tesseract.min.js');
+    OCR.lang=LANG;
+    const w=await Tesseract.createWorker(LANG==='de'?'deu+eng':'eng',1,{workerPath:base+'worker.min.js',corePath:base+'core',langPath:base+'lang',gzip:true,cacheMethod:'none',
+      logger:m=>{if(OCR.prog&&m&&typeof m.progress==='number')OCR.prog(m.status,m.progress)}});
+    OCR.worker=w;return w;
+  })().catch(e=>{OCR.loading=null;throw e});
+  OCR.prog=onProg;return OCR.loading;
+}
+async function imgCanvas(file,max){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file is not an image I can read.'));i.src=url});
+    const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const x=c.getContext('2d');x.filter='grayscale(1)';x.drawImage(img,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}
+}
+function cleanLine(t){return String(t).replace(/\{[^}]*\}?/g,' ').replace(/[|_~"“”«»©®•·*=<>\[\]()]/g,' ').replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim()}
+const trimTok=s=>s.replace(/^[^A-Za-zÀ-ÿ]+|[^A-Za-zÀ-ÿ!?]+$/g,'');
+function matchLines(lines){
+  const hs=lines.filter(l=>(l.text.match(/[A-Za-zÀ-ÿ]/g)||[]).length>=4).map(l=>l.h).sort((x,y)=>x-y),med=hs.length?hs[Math.floor((hs.length-1)/2)]:0,res=new Map();
+  const add=(f,how,orig,weak)=>{const k=f.name,ex=res.get(k);if(ex){ex.qty++;if(!weak)ex.weak=false}else res.set(k,{f,qty:1,how,orig,weak:!!weak})};
+  for(const l of lines){
+    const w=cleanLine(l.text).split(' ').map(trimTok).filter(Boolean);if(!w.length)continue;
+    if(/^(legendary|basic|snow|world|tribal|kindred|instant|sorcery|creature|artifact|enchantment|land|planeswalker|battle|token|legend)\b/i.test(w[0]))continue;
+    const tall=hs.length<=1||l.h>=med*1.2;
+    if(!tall){ // small text (rules text): only accept a line that is a card name on its own
+      for(const s of [w.join(' '),w.slice(0,-1).join(' ')]){const f=s.length>=4&&findCard(s);if(f&&!isBasic(f.name)){add(f,'exact',l.text);break}}
+      continue}
+    const used=new Array(w.length).fill(false);let any=false;
+    for(let n=Math.min(8,w.length);n>=1;n--)for(let a=0;a+n<=w.length;a++){
+      if(used.slice(a,a+n).some(Boolean))continue;const s=w.slice(a,a+n).join(' ');
+      if(n===1&&s.length<4)continue;const f=findCard(s);if(f&&isBasic(f.name)&&n<w.length)continue;
+      if(f){add(f,'exact',l.text,n===1&&w.length>1&&s.length<7);for(let i=a;i<a+n;i++)used[i]=true;any=true}
+    }
+    if(!any){const s=w.join(' ');if(s.length>=5&&s.length<=40){const f=closest(s);const dd=f?lev(norm(s),norm(f.name.split(' // ')[0]),9):99;if(f&&dd<=Math.max(1,Math.floor(s.length*.22))&&!isBasic(f.name))add(f,'close',l.text,!(s.length>=8&&dd<=1))}}
+  }
+  return [...res.values()];
+}
+async function ocrScan(file){
+  const st=t=>$('#scanstep').textContent=t;
+  st('Getting the text reader ready…');
+  const w=await ocrWorker((s,p)=>{if(/load|initializ/i.test(s))st(`Getting the text reader ready… ${Math.round(p*100)}%`);else if(/recogniz/i.test(s))st(`Reading card names… ${Math.round(p*100)}%`)});
+  await loadDB();
+  const c=await imgCanvas(file,1800);
+  const band=(y0,y1)=>{const b=document.createElement('canvas');b.width=c.width;b.height=Math.round(c.height*(y1-y0));b.getContext('2d').drawImage(c,0,-Math.round(c.height*y0));return b};
+  const passes=[()=>c,()=>band(0,.2),()=>band(0,.3),()=>band(0,.25),()=>band(.04,.36),()=>band(.3,.62)],psm=['3','7','6','6','6','6'],merged=new Map(),dbg=[];
+  for(let i=0;i<passes.length;i++){
+    if(i>=2&&i<5&&dbg.bandHit)continue;
+    st(`Reading card names… (${i+1}/${passes.length})`);
+    await w.setParameters({tessedit_pageseg_mode:psm[i]});
+    const {data}=await w.recognize(passes[i](),{},{blocks:true,text:true});
+    const lines=[];(data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>lines.push({text:l.text||'',h:(l.bbox.y1-l.bbox.y0)||0}))));
+    dbg.push(lines);
+    const ms=matchLines(lines);if(i>0&&i<5&&ms.some(m=>!m.weak))dbg.bandHit=true;
+    for(const m of ms){const ex=merged.get(m.f.name);if(!ex)merged.set(m.f.name,m);else{ex.qty=Math.max(ex.qty,m.qty);if(!m.weak)ex.weak=false;if(m.how==='exact')ex.how='exact'}}
+  }
+  if(location.search.includes('ocrdebug'))window.__ocrLines=dbg;
+  return [...merged.values()].map(m=>({name:m.f.name,set:'',type:m.f.type,colors:[...m.f.colors],cmc:m.f.mv,qty:m.qty,conf:m.how==='exact'&&!m.weak?'high':'medium',on:!m.weak,known:true,orig:m.how==='close'?m.orig:undefined,via:'phone'}));
+}
+/* ---------- scan ---------- */
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('That file is not an image I can read.'));i.src=url});
+    const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+const SCAN_PROMPT=`You are reading Magic: The Gathering cards in a photo.
+Identify every MTG card whose name you can read or clearly recognise. Cards in other languages (e.g. German): give the official English name if you know it, otherwise the name as printed.
+Do not guess cards you cannot read; mention them in "note" instead.
+Reply with ONLY this JSON, no other text:
+{"cards":[{"name":"exact English card name","set":"set name or code if visible, else empty","type":"type line, e.g. Legendary Creature — Avatar Horror","colors":["W","U","B","R","G"],"cmc":3,"count":1,"confidence":"high|medium|low"}],"note":"short note or empty"}
+"colors" holds the card's colours (empty array for colourless). "count" is how many copies of that card are in the photo.`;
+async function scan(file,forceAI){
+  OCR.lastFile=file;
+  const usePhone=!forceAI&&scanMode()==='phone';
+  if(!usePhone&&(!ai||!aiImages)){notice('AI scanning needs the AI. Open Manabrew on claude.ai, or use "Read on phone".');return}
+  $('#scanres').innerHTML='';$('#scanbusy').style.display='flex';$('#scanstep').textContent=usePhone?'Reading card names on your phone…':'The AI is reading your cards…';
+  if(usePhone){const th0=URL.createObjectURL(file);$('#thumb').src=th0;
+    try{found=await ocrScan(file);renderFound('',true)}
+    catch(e){$('#scanres').innerHTML=`<div class="issues">The text reader didn't work here (${esc(e&&e.message||'unknown error')}).${ai&&aiImages?' <button class="btn sm-btn" data-ai>Ask the AI instead</button>':''}</div>`}
+    finally{$('#scanbusy').style.display='none';URL.revokeObjectURL(th0);$('#cam').value=''}
+    return}
+  const th=URL.createObjectURL(file);$('#thumb').src=th;
+  try{
+    const blob=await shrink(file);
+    const r=await ai(SCAN_PROMPT,{images:[blob],modelTier:'default'});
+    const d=parseJSON(r.text);
+    found=(d.cards||[]).filter(c=>c&&c.name).map(c=>({name:String(c.name),set:String(c.set||''),type:String(c.type||''),colors:Array.isArray(c.colors)?c.colors.filter(x=>'WUBRG'.includes(x)):[],cmc:Number(c.cmc)||0,qty:Math.max(1,Math.min(99,parseInt(c.count)||1)),conf:c.confidence||'medium',on:c.confidence!=='low'}));
+    found=found.map(c=>{let f=findCard(c.name);if(!f&&dbReady()){f=closest(c.name);if(f)c.orig=c.name}if(f){c.name=f.name;c.type=f.type;c.colors=[...f.colors];c.cmc=f.mv;c.known=true}else if(dbReady()){c.unknown=true;c.on=false}return c});
+    renderFound(String(d.note||''));
+  }catch(e){$('#scanres').innerHTML=`<div class="issues">${esc(aiError(e))} Try a sharper photo with good light.</div>`}
+  finally{$('#scanbusy').style.display='none';URL.revokeObjectURL(th);$('#cam').value=''}
+}
+function renderFound(note,phone){
+  const el=$('#scanres');const aiBtn=phone&&ai&&aiImages?' <button class="btn sm-btn" data-ai>Ask the AI</button>':'';
+  if(!found.length){el.innerHTML=`<div class="issues">No card names recognised. ${esc(note)} Try one card at a time, flat, with good light and the name in focus.${aiBtn}</div>`;return}
+  el.innerHTML=`<h3 style="font-size:20px;margin-top:6px">Found ${found.length} card${found.length>1?'s':''}</h3><p class="small mute" style="margin:4px 0 0">Check the names. Untick anything wrong, fix typos, set how many you have.</p>
+  <div class="found">${found.map((c,i)=>`<div class="frow"><input type="checkbox" data-i="${i}" class="fon" ${c.on?'checked':''} aria-label="Keep card">
+  <div><input type="text" class="fname" data-i="${i}" value="${esc(c.name)}" aria-label="Card name"><div class="meta">${LANG==='de'&&dn(c.name)!==c.name?`<span data-n>${esc(dn(c.name))}</span><br>`:''}${c.orig?`<b style="color:var(--warn)">Read as "${esc(c.orig)}", matched to this card</b><br>`:''}${c.unknown?'<b style="color:var(--warn)">Not found in the card database</b><br>':''}${c.colors.length?`<span class="pips">${c.colors.map(pip).join('')}</span> `:''}${esc(c.type)}${c.set?' · '+esc(c.set):''}${c.conf==='low'?' · <b style="color:var(--warn)">unsure</b>':''}</div></div>
+  <span class="step"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button><span>${c.qty}</span><button data-i="${i}" data-d="1" aria-label="More">+</button></span></div>`).join('')}</div>
+  ${note?`<p class="small mute">${esc(note)}</p>`:''}
+  <div class="row"><button class="btn pri" id="addfound">Add to collection</button><button class="btn" id="discard">Discard</button>${phone&&ai&&aiImages?'<button class="btn" data-ai>Missing a card? Ask the AI</button>':''}</div>`;
+}
+$('#scanres').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-ai')){if(OCR.lastFile)scan(OCR.lastFile,true);return}
+  if(b.dataset.d){const c=found[b.dataset.i];c.qty=Math.max(1,Math.min(99,c.qty+Number(b.dataset.d)));b.parentNode.querySelector('span').textContent=c.qty}
+  else if(b.id==='addfound'){const keep=found.filter(c=>c.on&&c.name.trim());addCards(keep);$('#scanres').innerHTML=`<div class="panel"><strong>Added ${keep.reduce((s,c)=>s+c.qty,0)} card${keep.length===1&&keep[0].qty===1?'':'s'}.</strong> <span class="mute">Scan the next ones, or open your collection.</span></div>`;found=[]}
+  else if(b.id==='discard'){found=[];$('#scanres').innerHTML=''}
+});
+$('#scanres').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;if(e.target.classList.contains('fon'))found[i].on=e.target.checked;if(e.target.classList.contains('fname'))found[i].name=e.target.value});
+function scanMode(){const v=document.querySelector('input[name=smode]:checked');return v?v.value:'phone'}
+(()=>{try{const m=localStorage.getItem('mb-smode');if(m)document.querySelectorAll('input[name=smode]').forEach(i=>i.checked=i.value===m)}catch(e){}})();
+$('#smode').addEventListener('change',()=>{try{localStorage.setItem('mb-smode',scanMode())}catch(e){}});
+$('#gal').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)scan(f);e.target.value=''});
+$('#cam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)scan(f)});
+function addByName(){const n=$('#addname').value.trim();if(!n)return;const go=x=>{addCards([{name:x,qty:1,type:'',colors:[],cmc:0,set:''}]);$('#addname').value='';$('#addmsg').innerHTML='';setStatus('Added')};if(dbReady()&&!findCard(n))didYouMean($('#addmsg'),n,go,go);else go(n)}
+$('#addbtn').addEventListener('click',addByName);
+$('#addname').addEventListener('keydown',e=>{if(e.key==='Enter')addByName()});
+
+/* ---------- collection ---------- */
+function addCards(list){
+  for(const c of list){
+    const f=findCard(c.name);if(f){c.name=f.name;if(!c.type){c.type=f.type;c.colors=[...f.colors];c.cmc=f.mv}}
+    const ex=S.cards.find(x=>norm(x.name)===norm(c.name));
+    if(ex){ex.qty+=c.qty;if(!ex.type&&c.type){ex.type=c.type;ex.colors=c.colors;ex.cmc=c.cmc}}
+    else S.cards.push({name:c.name.trim(),qty:c.qty,type:c.type||'',colors:c.colors||[],cmc:c.cmc||0,set:c.set||''});
+  }
+  S.cards.sort((a,b)=>a.name.localeCompare(b.name));save('cards');renderCollection();
+}
+const owned=n=>{const c=S.cards.find(x=>norm(x.name)===norm(n));return c?c.qty:0};
+function renderCollection(){
+  const total=S.cards.reduce((s,c)=>s+c.qty,0);
+  const val=S.cards.reduce((s,c)=>s+priceOf(c.name)*c.qty,0);
+  $('#colcount').textContent=`${total} card${total===1?'':'s'} · ${S.cards.length} unique${val?' · ≈ '+eur(val):''}`;
+  const q=norm($('#q').value),cols=[...document.querySelectorAll('#colfilter input:checked')].map(i=>i.value);
+  const list=S.cards.filter(c=>(!q||norm(c.name+' '+c.type+' '+((findCard(c.name)||{}).de||'')).includes(q))&&(!cols.length||cols.some(k=>k==='C'?!c.colors.length:c.colors.includes(k))));
+  $('#clist').innerHTML=!S.cards.length?`<div class="empty panel">No cards yet. Scan some on the <a href="#scan">Scan</a> tab.</div>`:!list.length?`<div class="empty">No cards match.</div>`:
+    list.map(c=>`<div class="crow"><div><div class="n">${nameHTML(c.name)} <span class="pips">${(c.colors.length?c.colors:(c.type?['C']:[])).map(pip).join('')}</span></div><div class="t">${esc(c.type||'Added by name')}${c.set?' · '+esc(c.set):''}${priceOf(c.name)?' · '+eur(priceOf(c.name)):''}</div></div>
+    <span class="step"><button data-n="${esc(c.name)}" data-d="-1" aria-label="Remove one">−</button><span>${c.qty}</span><button data-n="${esc(c.name)}" data-d="1" aria-label="Add one">+</button></span></div>`).join('');
+}
+$('#clist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  const c=S.cards.find(x=>x.name===b.dataset.n);if(!c)return;
+  c.qty+=Number(b.dataset.d);if(c.qty<=0)S.cards=S.cards.filter(x=>x!==c);
+  save('cards');renderCollection();
+});
+$('#q').addEventListener('input',renderCollection);
+$('#colfilter').addEventListener('change',renderCollection);
+$('#clearcol').addEventListener('click',()=>{if(S.cards.length)$('#clearconfirm').style.display='block'});
+$('#clearno').addEventListener('click',()=>$('#clearconfirm').style.display='none');
+$('#clearyes').addEventListener('click',()=>{S.cards=[];save('cards');$('#clearconfirm').style.display='none';renderCollection()});
+async function copyText(t,btn){
+  try{await navigator.clipboard.writeText(t);const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1500)}
+  catch(e){let box=btn.parentNode.nextElementSibling;if(!box||!box.classList.contains('copybox')){box=document.createElement('textarea');box.className='copybox field';btn.parentNode.after(box)}box.style.display='block';box.value=t;box.select()}
+}
+$('#copycol').addEventListener('click',e=>copyText(S.cards.map(c=>`${c.qty} ${c.name}`).join('\n'),e.target));
+
+/* ---------- build ---------- */
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value;
+function syncForm(){
+  $('#cmdwrap').style.display=$('#brwrap').style.display=val('fmt')==='commander'?'block':'none';
+  $('#brdesc').textContent=BR[val('br')].desc;
+  populateMeta();
+  const s=val('src');
+  $('#buildhint').textContent=s!=='any'&&!S.cards.length?'Your collection is empty. Scan cards first.':s==='owned'&&val('fmt')==='commander'&&S.cards.length<60?'A 100-card deck from a small collection will lean on basic lands.':'';
+}
+document.querySelectorAll('input[name=fmt],input[name=src],input[name=br]').forEach(i=>i.addEventListener('change',syncForm));
+function rules(fmt,br){
+  if(fmt==='commander'){const b=BR[br]||BR[2];return 'Commander format: EXACTLY 100 cards total including the commander. The commander is a legendary creature (or a card that says it can be your commander). Singleton: only 1 copy of each card except basic lands. Partner commanders: list both with cat "Commander"; the 100 includes both. Every card must fit the commander\'s colour identity. Aim for roughly 36-38 lands, 10 ramp, 10 card draw, 8-10 removal, 2-3 board wipes, the rest on-theme.\n'+
+    `Target Commander Bracket ${br} (${b.name}): ${b.desc}\nGame Changers allowed: ${b.gc===99?'any number':b.gc===0?'NONE':'at most '+b.gc}. The official Game Changers list (${GCL.length} cards): ${GCL.join('; ')}.\nMatch the power level of the bracket: don't build far above or below it.`}
+  if(fmt==='standard')return 'Standard format: EXACTLY 60 cards main deck. Max 4 copies of a card except basic lands. Only cards legal in Standard as far as you know; add a warning if legality may have changed. About 22-25 lands.';
+  return 'Casual 60-card deck: EXACTLY 60 cards. Max 4 copies of a card except basic lands. Any card from any set is allowed. About 22-25 lands.';
+}
+const OUT=`Reply with ONLY this JSON, no other text:
+{"name":"short deck name","commander":"commander name or empty","strategy":"2-3 sentences on how the deck wins","cards":[{"name":"exact English card name","qty":1,"cat":"Commander|Creature|Planeswalker|Instant|Sorcery|Artifact|Enchantment|Battle|Land","why":"max 8 words"}],"tips":["3-5 short tips for playing it"],"pros":["3-5 short strengths"],"cons":["3-5 short weaknesses, including what the deck struggles against"],"warnings":["only things the player should know about this deck, e.g. a legality doubt or a very expensive card; never describe your own process, tools or checks"]}
+List every card once with its quantity. The commander goes in "cards" with cat "Commander". The quantities MUST add up to the exact deck size.`;
+function collText(){return S.cards.map(c=>`${c.qty}x ${c.name}`).join('\n')}
+function buildPrompt(o){
+  let p=`You are an expert Magic: The Gathering deck builder.\nBuild a deck.\n${rules(o.fmt,o.br)}\n`;
+  if(o.fmt==='commander')p+=o.cmd?`Commander: ${o.cmd}\n${dbReady()?commanderBrief(o.cmd):''}`:'Choose a fitting commander yourself.\n';
+  p+=metaPrompt(o);
+  if(o.wish)p+=`Player wishes: ${o.wish}\n`;
+  if(o.budget)p+=`Budget: ${o.budget}${dbReady()&&budgetNum(o.budget)?` = €${budgetNum(o.budget)} ${o.src==='any'?'for the whole deck':'for the cards the player still has to buy'}. Real Cardmarket prices are in search_cards results (eur); use maxEur to find cheap options.`:''}\n`;
+  if(o.src==='owned')p+=`Use ONLY cards from the player's collection below, never more copies than they own. Basic lands are unlimited and free. If the collection can't fill the deck, fill with basic lands and explain in warnings.\nCollection:\n${collText()}\n`;
+  if(o.src==='mixed')p+=`Build mainly from the player's collection below (never more copies than owned). You may add up to 15 cards they don't own if it clearly improves the deck; prefer cheap ones. Basic lands are free.\nCollection:\n${collText()}\n`;
+  if(dbReady()){const T=targets({format:o.fmt,bracket:o.br});p+=`The app will check playability: ${T.lands[0]}–${T.lands[1]} lands${T.ramp[0]?`, at least ${T.ramp[0]} ramp`:''}${T.draw[0]?`, at least ${T.draw[0]} card draw`:''}, at least ${T.inter[0]} removal/interaction, average mana value of nonland cards at most ${T.mv[0]}, and enough lands/rocks producing each colour for its mana symbols. Meet these.\n`}
+  return p+OUT;
+}
+function check(d){
+  const size=FMT[d.format].size,total=d.cards.reduce((s,c)=>s+c.qty,0),issues=[];
+  if(total!==size)issues.push(`The deck has ${total} cards. It needs exactly ${size}.`);
+  if(d.format==='commander'){
+    const cmd=d.cards.filter(c=>c.cat==='Commander');
+    if(!cmd.length)issues.push('No commander in the list.');else if(cmd.length>2)issues.push('More than two cards are marked as commander.');
+    d.cards.filter(c=>c.qty>1&&!isBasic(c.name)&&!((findCard(c.name)||{}).flags&32)).forEach(c=>issues.push(`${c.name} appears ${c.qty} times. Commander allows 1 copy.`));
+      if(d.bracket){const g=d.cards.filter(c=>isGC(c.name)),lim=BR[d.bracket].gc;if(g.length>lim)issues.push(lim===0?`Bracket ${d.bracket} allows no Game Changers, but the deck has ${g.length}: ${g.map(c=>c.name).join(', ')}.`:`Bracket ${d.bracket} allows ${lim} Game Changers, but the deck has ${g.length}: ${g.map(c=>c.name).join(', ')}.`)}
+  }else d.cards.filter(c=>c.qty>4&&!isBasic(c.name)&&!((findCard(c.name)||{}).flags&32)).forEach(c=>issues.push(`${c.name} appears ${c.qty} times. The limit is 4.`));
+  if(dbReady()){
+    const unk=d.cards.filter(c=>!isBasic(c.name)&&!findCard(c.name)).map(c=>c.name);
+    if(unk.length)issues.push(`Not real card names (check spelling): ${fmtList(unk)}.`);
+    const known=d.cards.map(c=>[c,findCard(c.name)]).filter(x=>x[1]);
+    if(d.format==='commander'){
+      const cms=known.filter(x=>x[0].cat==='Commander');
+      cms.filter(x=>!(x[1].flags&16)).forEach(x=>issues.push(`${x[1].name} can't be a commander.`));
+      const cm=cms[0];
+      if(cm){const id='WUBRG'.split('').filter(k=>cms.some(x=>x[1].identity.includes(k))).join('');const out=known.filter(x=>x[0].cat!=='Commander'&&[...x[1].identity].some(k=>!id.includes(k))).map(x=>x[1].name);if(out.length)issues.push(`Outside your commander's colours (${id||'colourless'}): ${fmtList(out)}.`)}
+      const ban=known.filter(x=>x[1].flags&2).map(x=>x[1].name);if(ban.length)issues.push(`Banned in Commander: ${fmtList(ban)}.`);
+      const nl=known.filter(x=>!(x[1].flags&1)&&!(x[1].flags&2)).map(x=>x[1].name);if(nl.length)issues.push(`Not legal in Commander: ${fmtList(nl)}.`);
+    }
+    if(d.format==='standard'){const nl=known.filter(x=>!(x[1].flags&4)&&!isBasic(x[1].name)).map(x=>x[1].name);if(nl.length)issues.push(`Not legal in Standard right now: ${fmtList(nl)}.`)}
+  }
+  if(dbReady()&&d.budget&&d.base){const lim=budgetNum(d.budget),cost=upgradeCost(d);if(lim&&cost>lim)issues.push(`Over budget: the new cards cost about ${eur(cost)}, your budget is ${eur(lim)}. Swap expensive additions for cheaper ones.`)}
+  else if(dbReady()&&d.budget){const lim=budgetNum(d.budget),k=deckCost(d),cost=d.src==='any'?k.all:k.buy;if(lim&&cost>lim)issues.push(d.src==='any'?`Over budget: the deck costs about ${eur(cost)}, your budget is ${eur(lim)}. Swap expensive cards for cheaper ones.`:`Over budget: the cards you'd need to buy cost about ${eur(cost)}, your budget is ${eur(lim)}. Swap expensive cards for cheaper ones.`)}
+  issues.push(...playIssues(d));
+  const seen={};d.cards.forEach(c=>{const k=norm(c.name);if(seen[k])issues.push(`${c.name} is listed twice.`);seen[k]=1});
+  const missing=d.cards.filter(c=>!isBasic(c.name)&&c.cat!=='Commander'&&owned(c.name)<c.qty).concat(d.cards.filter(c=>c.cat==='Commander'&&!owned(c.name)));
+  if(d.src==='owned'&&S.cards.length){const m=missing.filter(c=>!isBasic(c.name));if(m.length)issues.push(`${m.length} card${m.length>1?'s are':' is'} not in your collection (or not enough copies).`)}
+  return {total,size,issues,missing};
+}
+function clean(d,o){
+  const cards=(Array.isArray(d.cards)?d.cards:[]).filter(c=>c&&c.name).map(c=>{const f=findCard(c.name);const cat=CATS.includes(c.cat)?c.cat:'Other';return {name:f?f.name:String(c.name).trim(),qty:Math.max(1,parseInt(c.qty)||1),cat:cat==='Commander'?cat:(f?catOf(f.type):cat),why:String(c.why||'')}});
+  const aiChanges=(Array.isArray(d.changes)?d.changes:[]).filter(x=>x&&(x.out||x.in)).map(x=>({out:String(x.out||''),in:String(x.in||''),why:String(x.why||'')}));
+  if(o.base){o.lastWhy=(o.lastWhy||[]).concat(aiChanges);d.changes=diffChanges(o.base,cards,o.lastWhy)}
+  return {id:current&&o.keepId?current.id:'d'+Date.now().toString(36),name:String(d.name||'New deck'),format:o.fmt,src:o.src,commander:String(d.commander||''),strategy:String(d.strategy||''),cards,tips:(Array.isArray(d.tips)?d.tips:[]).map(String).slice(0,6),changes:(Array.isArray(d.changes)?d.changes:[]).filter(x=>x&&(x.out||x.in)).slice(0,40).map(x=>({out:String(x.out||''),in:String(x.in||''),why:String(x.why||'')})),base:o.base||null,precon:o.precon||null,pros:(Array.isArray(d.pros)?d.pros:[]).map(String).slice(0,6),cons:(Array.isArray(d.cons)?d.cons:[]).map(String).slice(0,6),warnings:(Array.isArray(d.warnings)?d.warnings:[]).map(String).slice(0,6),wish:o.wish,budget:o.budget,cmd:o.cmd,bracket:o.fmt==='commander'?(o.br||2):null,created:Date.now(),saved:false};
+}
+async function ask(prompt,o){
+  o=o||{};if(dbReady())await loadText().catch(()=>{});
+  abort=new AbortController();
+  const r=await ai(prompt+(LANG==='de'?'\nLanguage: write "name", "strategy", every "why", "tips", "pros", "cons" and "warnings" in German (Deutsch). Keep every card name as its exact English card name.':'')+(dbReady()?`\nCard database available: ${DBX.rows.length} cards up to ${DBX.meta.date}, including sets newer than your training. Tools: search_cards (find cards; batch several needs per search), get_cards (full text for names you already know), check_deck (verify your finished list). You have a limited number of tool calls: use about 8 at most, and keep the last one for check_deck. Every card name you return must be an exact, real card name. The app re-checks the deck afterwards, so don't mention tools or checks in your answer.`:''),{modelTier:'complex',tools:aiTools(o),signal:abort.signal,onText:({text})=>{$('#busyn').textContent=text&&text!=='Thinking...'?`Writing the list… ${Math.min(99,Math.round(text.length/45))}%`:'Thinking…'}});
+  return parseJSON(r.text);
+}
+function busy(on,t){$('#busy').style.display=on?'flex':'none';$('#buildbtn').disabled=on;if(t)$('#busytxt').textContent=t;$('#busyn').textContent='Big decks take up to a minute'}
+async function run(prompt,o,out){
+  if(!ai){notice('The AI is not available here. Open Manabrew on claude.ai while signed in.');return}
+  busy(true,o.keepId?'Changing your deck…':'Building your deck…');out.innerHTML='';
+  try{
+    let d=clean(await ask(prompt,o),o),c=check(d);
+    const fixable=c.issues.filter(x=>!/not in your collection/.test(x));
+    if(fixable.length){
+      busy(true,'Fixing the card count…');
+      const fix=`This ${FMT[o.fmt].label} deck has problems:\n- ${fixable.join('\n- ')}\nFix them by changing as few cards as possible (usually lands or the weakest cards). Keep the same rules:\n${rules(o.fmt,o.br)}\n${o.src==='owned'?'Only use cards from this collection (basic lands free):\n'+collText()+'\n':''}Current deck JSON:\n${JSON.stringify({name:d.name,commander:d.commander,strategy:d.strategy,cards:d.cards,changes:d.changes,tips:d.tips,pros:d.pros,cons:d.cons,warnings:d.warnings})}\n${OUT}`;
+      try{d=clean(await ask(fix,o),o)}catch(e){if(e&&e.name==='AbortError')throw e}
+    }
+    current=d;renderDeck(d,out,false);
+  }catch(e){out.innerHTML=`<div class="issues">${esc(aiError(e))}</div>`}
+  finally{busy(false);abort=null}
+}
+$('#buildbtn').addEventListener('click',async()=>{
+  const o={fmt:val('fmt'),src:val('src'),cmd:$('#cmd').value.trim(),wish:$('#wish').value.trim(),budget:$('#budget').value.trim(),meta:$('#metawrap').style.display!=='none'?$('#meta').value:''};
+  if(o.meta.startsWith('cedh:')&&o.meta!=='cedh:all'&&META){o.cmd=META.cedh[o.meta.split(':')[1]].commanders.join(' + ')}
+  o.br=o.fmt==='commander'?Number(val('br')):null;if(o.fmt!=='commander')o.cmd='';
+  if(o.src!=='any'&&!S.cards.length){notice('Your collection is empty. Scan some cards first, or choose "Any cards".');return}
+  notice('');
+  if(bmode()==='auto'){
+    busy(true,'Brewing your deck…');$('#deckout').innerHTML='';await new Promise(r=>setTimeout(r,30));
+    try{const raw=await autoBrew(o);const d=clean(raw,o);d.auto=true;current=d;renderDeck(d,$('#deckout'),false)}
+    catch(e){$('#deckout').innerHTML=`<div class="issues">${esc(e&&e.message||'Auto-Brew failed.')}</div>`}
+    finally{busy(false)}return}
+  if(dbReady()){busy(true,'Building your deck…');await loadText().catch(()=>{})}
+  run(buildPrompt(o),o,$('#deckout'));
+});
+$('#cancel').addEventListener('click',()=>{if(abort)abort.abort()});
+$('#meta').addEventListener('change',describeMeta);
+const bmode=()=>{const v=document.querySelector('input[name=bmode]:checked');return v&&v.value==='ai'&&ai&&!STANDALONE?'ai':'auto'};
+function syncBmode(){const m=bmode();$('#bmodedesc').textContent=m==='auto'?'Builds from the card database by proven rules: role slots, mana base, bracket, budget and your collection. No AI, no usage limits.':'Claude builds the deck with the card database and the same checks. More creative, uses your Claude usage.';try{localStorage.setItem('mb-bmode',m)}catch(e){}}
+(()=>{try{const m=localStorage.getItem('mb-bmode');if(m)document.querySelectorAll('input[name=bmode]').forEach(i=>i.checked=i.value===m)}catch(e){}})();
+$('#bmode').addEventListener('change',syncBmode);
+
+function deckText(d){const cmd=d.cards.filter(c=>c.cat==='Commander'),rest=d.cards.filter(c=>c.cat!=='Commander');return cmd.concat(rest).map(c=>`${c.qty} ${c.name}`).join('\n')}
+function renderDeck(d,out,inSaved){
+  const c=check(d),showOwn=S.cards.length>0,gcN=d.cards.filter(x=>isGC(x.name)).length,k=dbReady()?deckCost(d):null;
+  const groups=CATS.map(k=>[k,d.cards.filter(x=>x.cat===k)]).filter(g=>g[1].length);
+  const buy=c.missing.filter(x=>!isBasic(x.name));
+  out.innerHTML=`<div class="deck panel">
+  <h2 class="dname" style="font-size:26px">${esc(d.name)}</h2>
+  <div class="dhead"><span class="tag">${esc(FMT[d.format].label)}</span><span class="tag ${c.total===c.size?'ok':'bad'}">${c.total}/${c.size} cards</span>${showOwn?`<span class="tag">${c.total-c.missing.reduce((s,x)=>s+x.qty-Math.min(owned(x.name),x.qty),0)} owned</span>`:''}${d.bracket?`<span class="tag">Bracket ${d.bracket} · ${esc(BR[d.bracket].name)}</span><span class="tag ${gcN>BR[d.bracket].gc?'bad':'ok'}">Game Changers ${gcN}${BR[d.bracket].gc===99?'':'/'+BR[d.bracket].gc}</span>`:''}${k&&k.all?`<span class="tag">Deck ≈ ${eur(k.all)}</span>`:''}${k&&showOwn&&k.buy?`<span class="tag">To buy ≈ ${eur(k.buy)}</span>`:''}${d.budget&&budgetNum(d.budget)?`<span class="tag">Budget ${eur(budgetNum(d.budget))}</span>`:''}${d.commander?`<span class="tag" data-n>Commander: ${esc(dn(d.commander))}</span>`:''}</div>
+  ${d.strategy?`<p class="strat">${esc(d.strategy)}</p>`:''}
+  ${d.precon?`<p class="small mute" style="margin-top:12px">Official precon · ${esc(d.precon.set)} · ${esc(String(d.precon.date||''))}${d.precon.source&&/^https:\/\//.test(d.precon.source)?` · <a href="${esc(d.precon.source)}" target="_blank" rel="noopener">Wizards decklist</a>`:''}</p>`:''}
+  ${Array.isArray(d.changes)&&d.changes.length?`<div class="chg"><div class="sh"><strong>Changes from the precon</strong><span class="small mute">${d.changes.length} swaps${d.base&&dbReady()?' · new cards ≈ '+eur(upgradeCost(d)):''}</span></div><ul>${d.changes.map(x=>`<li>${x.out?`<span class="co" data-n>− ${esc(dn(String(x.out)))}</span> `:''}${x.in?`<span class="ci" data-n>+ ${esc(dn(String(x.in)))}</span>`:''}${x.why?`<span class="w">${esc(String(x.why))}</span>`:''}</li>`).join('')}</ul></div>`:''}
+  ${d.precon&&!d.base?`<div class="upg panel"><strong>Upgrade this precon</strong><p class="small mute" style="margin:4px 0 8px">Keeps the commander and theme, swaps the weakest cards and lists every change.</p><div class="addname"><input class="field upgb" type="text" placeholder="Budget for new cards, e.g. 50 €" autocomplete="off"><select class="field upgbr" aria-label="Target bracket"><option value="2">Bracket 2</option><option value="3" selected>Bracket 3</option><option value="4">Bracket 4</option></select></div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="autoupg">Auto-upgrade · free</button>${ai&&!STANDALONE?'<button class="btn" data-a="upg">Upgrade with AI</button>':''}</div></div>`:''}
+  ${pcHTML(d,!!ai&&!STANDALONE)}
+  ${scoreHTML(d)}
+  ${c.issues.length?`<div class="issues"><strong>Check this</strong><ul>${c.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:''}
+  ${groups.map(([k,l])=>`<div class="grp"><h3><span>${esc(PL[k])}</span><span class="mute">${l.reduce((s,x)=>s+x.qty,0)}</span></h3>
+    ${l.map(x=>`<div class="drow"><span class="q">${x.qty}</span><span>${nameHTML(x.name)}${isGC(x.name)?' <span class="gc">Game Changer</span>':''}${x.why?`<span class="w">${esc(x.why)}</span>`:''}</span><span class="rc">${priceOf(x.name)?`<span class="pr">${eur(priceOf(x.name)*x.qty)}</span>`:''}${showOwn&&!isBasic(x.name)?(owned(x.name)>=x.qty?'<span class="own y">✓ owned</span>':'<span class="own n">to buy</span>'):''}</span></div>`).join('')}</div>`).join('')}
+  ${d.tips.length?`<div class="tips" style="margin-top:14px"><strong>How to play it</strong><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  ${d.warnings.length?`<div class="issues"><strong>Notes from the AI</strong><ul>${d.warnings.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  <p class="small mute">${dbReady()?`Card names, colours and legality are checked against the card database (MTGJSON, ${esc(DBX.meta.date)}). Prices are the cheapest Cardmarket listing per card (any printing) on ${esc(DBX.meta.priceDate||DBX.meta.date)}, so a specific printing can cost more.`:"Card names, legality and prices come from the AI's own knowledge. Double-check before buying or playing in a tournament."}</p>
+  <div class="row" style="margin-top:12px">${d.saved?'<span class="tag ok">Saved</span>':'<button class="btn pri" data-a="save">Save deck</button>'}<button class="btn" data-a="copy">Copy list</button>${showOwn&&buy.length?'<button class="btn" data-a="buy">Copy cards to buy</button>':''}${inSaved?'<button class="btn" data-a="edit">Edit</button><button class="btn" data-a="del">Delete</button>':''}</div>
+  <div style="margin-top:14px${ai&&!STANDALONE?'':';display:none'}"><label class="t" style="font-weight:700;display:block;margin-bottom:6px" for="adj-${esc(d.id)}">Change something</label>
+  <div class="addname"><input class="field adj" id="adj-${esc(d.id)}" type="text" placeholder="e.g. more removal, cheaper, fewer combos"><button class="btn" data-a="adj">Change</button></div></div>
+  </div>`;
+  out.dataset.id=d.id;out.__deck=d;
+  const sc=out.querySelector('.score');if(sc)handTool(sc,d);
+}
+function onDeckClick(e){
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const out=e.currentTarget.id==='deckout'?$('#deckout'):$('#deckview');
+  const d=e.currentTarget.id==='deckout'?current:(S.decks.find(x=>x.id===out.dataset.id)||out.__deck);if(!d)return;
+  const a=b.dataset.a;
+  if(a==='copy')copyText(deckText(d),b);
+  if(a==='buy')copyText(check(d).missing.filter(x=>!isBasic(x.name)).map(x=>`${x.qty-Math.min(owned(x.name),x.qty)} ${x.name}`).join('\n'),b);
+  if(a==='upg'){upgradePrecon(d,out);return}
+  if(a==='autoupg'){const box=out.querySelector('.upg');const nd=autoUpgrade(d,box.querySelector('.upgb').value.trim(),Number(box.querySelector('.upgbr').value));current=nd;location.hash='build';renderDeck(nd,$('#deckout'),false);$('#deckout').scrollIntoView({behavior:'smooth'});return}
+  if(a==='save'){if(String(d.id).startsWith('pre-'))d.id='d'+Date.now().toString(36);d.saved=true;const i=S.decks.findIndex(x=>x.id===d.id);if(i>=0)S.decks[i]=JSON.parse(JSON.stringify(d));else S.decks.unshift(JSON.parse(JSON.stringify(d)));save('decks');renderDeck(d,out,out.id==='deckview');renderDecks()}
+  if(a==='edit'){editDeck(d);return}
+  if(a==='pc'){askPC(d,out,out.id==='deckview');return}
+  if(a==='del'){if(b.dataset.sure){S.decks=S.decks.filter(x=>x.id!==d.id);save('decks');out.innerHTML='';renderDecks()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
+  if(a==='adj'){
+    const w=out.querySelector('.adj').value.trim();if(!w)return;
+    const o={fmt:d.format,br:d.bracket||null,src:d.src,cmd:d.cmd||'',wish:d.wish||'',budget:d.budget||'',keepId:false};
+    const p=`You are an expert Magic: The Gathering deck builder. Change this deck as the player asks, keeping everything else.\nPlayer's request: ${w}\n${rules(d.format,d.bracket)}\n${d.src==='owned'?'Only use cards from this collection (basic lands free):\n'+collText()+'\n':d.src==='mixed'?'Prefer cards from this collection:\n'+collText()+'\n':''}Current deck JSON:\n${JSON.stringify({name:d.name,commander:d.commander,strategy:d.strategy,cards:d.cards})}\n${OUT}`;
+    location.hash='build';run(p,o,$('#deckout'));
+  }
+}
+$('#deckout').addEventListener('click',onDeckClick);
+$('#deckview').addEventListener('click',onDeckClick);
+
+/* ---------- manual builder ---------- */
+const typeToCat=t=>{t=String(t||'');for(const k of ['Land','Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'])if(t.includes(k))return k;return ''};
+function newDraft(){return {id:'m'+Date.now().toString(36),name:'',format:'commander',bracket:2,commander:'',cards:[],src:'manual',strategy:'',tips:[],warnings:[],created:Date.now(),saved:false}}
+let draft=(()=>{try{const d=JSON.parse(localStorage.getItem('mb-draft')||'null');if(d&&Array.isArray(d.cards))return d}catch(e){}return newDraft()})();
+function keepDraft(){try{localStorage.setItem('mb-draft',JSON.stringify(draft))}catch(e){}}
+function guessCat(name,pick){
+  if(isBasic(name))return 'Land';
+  if(pick&&pick!=='auto')return pick;
+  const fc=findCard(name);if(fc)return catOf(fc.type);
+  const c=S.cards.find(x=>norm(x.name)===norm(name));return (c&&typeToCat(c.type))||'Other';
+}
+function addToDraft(name,qty,pick){
+  name=String(name||'').trim();if(!name)return;const fc=findCard(name);if(fc)name=fc.name;qty=Math.max(1,Math.min(99,parseInt(qty)||1));
+  if(draft.format==='commander'&&norm(name)===norm(draft.commander))return;
+  const ex=draft.cards.find(x=>norm(x.name)===norm(name)&&x.cat!=='Commander');
+  if(ex)ex.qty+=qty;else draft.cards.push({name,qty,cat:guessCat(name,pick),why:''});
+}
+function setCommander(name){
+  name=String(name||'').trim();const fc=findCard(name);if(fc)name=fc.name;
+  draft.cards=draft.cards.filter(x=>x.cat!=='Commander'&&!(name&&norm(x.name)===norm(name)));
+  draft.commander=name;
+  if(name&&draft.format==='commander')draft.cards.unshift({name,qty:1,cat:'Commander',why:''});
+}
+function craftChanged(){draft.saved=false;keepDraft();renderCraft()}
+function syncCraftForm(){
+  $('#mname').value=draft.name;$('#mcmd').value=draft.commander;
+  document.querySelectorAll('input[name=mfmt]').forEach(i=>i.checked=i.value===draft.format);
+  document.querySelectorAll('input[name=mbr]').forEach(i=>i.checked=Number(i.value)===(draft.bracket||2));
+}
+function renderCraft(){
+  const isC=draft.format==='commander';
+  $('#mcmdwrap').style.display=$('#mbrwrap').style.display=isC?'block':'none';
+  $('#mbrdesc').textContent=BR[draft.bracket||2].desc;
+  const c=check(draft),gcN=draft.cards.filter(x=>isGC(x.name)).length,showOwn=S.cards.length>0;
+  const iss=c.issues.filter(i=>!(i.startsWith('The deck has')&&c.total<c.size));
+  const ownN=draft.cards.reduce((s,x)=>s+(isBasic(x.name)?x.qty:Math.min(owned(x.name),x.qty)),0);
+  $('#cbar').innerHTML=`<span class="tag ${c.total===c.size?'ok':'bad'}">${c.total}/${c.size} cards</span>${isC?`<span class="tag ${gcN>BR[draft.bracket||2].gc?'bad':'ok'}">Game Changers ${gcN}${BR[draft.bracket||2].gc===99?'':'/'+BR[draft.bracket||2].gc}</span>`:''}${dbReady()?(()=>{const k=deckCost(draft);return (k.all?`<span class="tag">≈ ${eur(k.all)}</span>`:'')+(showOwn&&k.buy?`<span class="tag">To buy ≈ ${eur(k.buy)}</span>`:'')})():''}${showOwn?`<span class="tag">${ownN} owned</span>`:''}${iss.length?`<span class="tag bad">${iss.length} to fix</span>`:c.total===c.size?'<span class="tag ok">Legal</span>':''}${draft.saved?'<span class="tag ok">Saved</span>':''}`;
+  $('#missues').innerHTML=iss.length?`<div class="issues"><strong>Check this</strong><ul>${iss.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:'';
+  const groups=CATS.map(k=>[k,draft.cards.filter(x=>x.cat===k)]).filter(g=>g[1].length);
+  $('#mlist').innerHTML=!draft.cards.length?`<div class="empty panel">No cards yet. Add some above, pick from your collection, or paste a list.</div>`:
+    groups.map(([k,l])=>`<div class="grp"><h3><span>${esc(PL[k])}</span><span>${l.reduce((s,x)=>s+x.qty,0)}</span></h3>${l.map(x=>{const i=draft.cards.indexOf(x);return `<div class="mrow"><span class="step sm"><button data-mi="${i}" data-d="-1" aria-label="Remove one">−</button><span>${x.qty}</span><button data-mi="${i}" data-d="1" aria-label="Add one">+</button></span>
+    <span class="nm">${nameHTML(x.name)}${isGC(x.name)?' <span class="gc">Game Changer</span>':''}${(showOwn&&!isBasic(x.name))||priceOf(x.name)?`<span class="sub2">${priceOf(x.name)?`<span class="pr">${eur(priceOf(x.name)*x.qty)}</span> `:''}${showOwn&&!isBasic(x.name)?`<span class="own ${owned(x.name)>=x.qty?'y">✓ owned':'n">to buy'}</span>`:''}</span>`:''}</span>
+    ${k==='Other'?`<select class="field" data-mcat="${i}" aria-label="Set type"><option>Type…</option>${CATS.filter(z=>z!=='Commander'&&z!=='Other').map(z=>`<option>${z}</option>`).join('')}</select>`:'<span></span>'}</div>`}).join('')}</div>`).join('');
+  $('#mscore').innerHTML=pcHTML(draft,false)+scoreHTML(draft);const sc=$('#mscore .score');if(sc)handTool(sc,draft);
+  renderMiniCol();
+}
+function renderMiniCol(){
+  if(!$('#fromcol').open)return;
+  const q=norm($('#mcolq').value);
+  const list=S.cards.filter(c=>!q||norm(c.name+' '+c.type).includes(q)).slice(0,200);
+  $('#mcol').innerHTML=!S.cards.length?'<div class="small mute">Your collection is empty.</div>':list.map(c=>{const inD=draft.cards.filter(x=>norm(x.name)===norm(c.name)).reduce((s,x)=>s+x.qty,0);return `<div class="crow"><div><div class="n">${nameHTML(c.name)}</div><div class="t">${inD} in deck · ${c.qty} owned</div></div><button class="btn" style="min-height:40px;padding:0 14px" data-addcol="${esc(c.name)}" aria-label="Add ${esc(c.name)}">+ Add</button></div>`}).join('');
+}
+function parseList(t){
+  const out=[];let sec='';
+  for(let line of String(t).split(/\r?\n/)){
+    line=line.trim();if(!line||line.startsWith('//')||line.startsWith('#'))continue;
+    const h=line.replace(/:$/,'').toLowerCase();
+    if(/^(commander|commanders|deck|main|mainboard|sideboard|maybeboard|companion|about)$/.test(h)){sec=h;continue}
+    if(sec==='about'||sec==='sideboard'||sec==='maybeboard')continue;
+    let qty=1,name=line;const m=line.match(/^(\d+)\s*x?\s+(.+)$/i);if(m){qty=+m[1];name=m[2]}
+    name=name.replace(/\s*\*[A-Za-z]+\*\s*$/,'').replace(/\s+\([A-Za-z0-9]{2,6}\)(\s+[\w★-]+)?\s*$/,'').replace(/\s+\[[^\]]*\]\s*$/,'').trim();
+    if(name)out.push({name,qty,isCmd:sec.startsWith('commander')});
+  }
+  return out;
+}
+$('#mname').addEventListener('input',e=>{draft.name=e.target.value;draft.saved=false;keepDraft()});
+$('#mname').addEventListener('change',()=>renderCraft());
+$('#mfmt').addEventListener('change',()=>{
+  draft.format=val('mfmt');
+  if(draft.format==='commander'){draft.bracket=draft.bracket||2;setCommander($('#mcmd').value)}
+  else{draft.cards.forEach(x=>{if(x.cat==='Commander')x.cat=guessCat(x.name)});draft.bracket=null}
+  craftChanged();
+});
+$('#mbr').addEventListener('change',()=>{draft.bracket=Number(val('mbr'));craftChanged()});
+$('#mcmd').addEventListener('change',e=>{setCommander(e.target.value);e.target.value=draft.commander;craftChanged()});
+function addTyped(){const n=$('#madd').value.trim();if(!n)return;const go=x=>{addToDraft(x,$('#mqty').value,$('#mcat').value);$('#madd').value='';$('#mqty').value=1;$('#maddmsg').innerHTML='';craftChanged();$('#madd').focus()};if(dbReady()&&!findCard(n))didYouMean($('#maddmsg'),n,go,go);else go(n)}
+$('#maddbtn').addEventListener('click',addTyped);
+$('#madd').addEventListener('keydown',e=>{if(e.key==='Enter')addTyped()});
+$('#mlist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-mi]');if(!b)return;const x=draft.cards[b.dataset.mi];if(!x)return;
+  x.qty+=Number(b.dataset.d);
+  if(x.qty<=0){draft.cards.splice(b.dataset.mi,1);if(x.cat==='Commander'){draft.commander='';$('#mcmd').value=''}}
+  craftChanged();
+});
+$('#mlist').addEventListener('change',e=>{const i=e.target.dataset.mcat;if(i==null||!CATS.includes(e.target.value))return;draft.cards[i].cat=e.target.value;craftChanged()});
+$('#fromcol').addEventListener('toggle',renderMiniCol);
+$('#mcolq').addEventListener('input',renderMiniCol);
+$('#mcol').addEventListener('click',e=>{const b=e.target.closest('[data-addcol]');if(!b)return;addToDraft(b.dataset.addcol,1,'auto');craftChanged()});
+$('#mimport').addEventListener('click',()=>{
+  const l=parseList($('#mpaste').value);if(!l.length){$('#mimportmsg').textContent='No cards found in that text.';return}
+  let n=0;const miss=[];for(const x of l){if(dbReady()&&!findCard(x.name)){const c=closest(x.name);miss.push(x.name+(c?` (did you mean ${c.name}?)`:''));continue}if(x.isCmd&&draft.format==='commander'){setCommander(x.name);$('#mcmd').value=draft.commander}else addToDraft(x.name,x.qty,'auto');n+=x.qty}
+  $('#mpaste').value=miss.length?miss.map(m=>'1 '+m.replace(/ \(did you mean.*$/,'')).join('\n'):'';$('#mimportmsg').textContent=`Imported ${n} card${n===1?'':'s'}.`+(miss.length?` Not found, left in the box to fix: ${fmtList(miss,4)}.`:'');craftChanged();
+});
+$('#msave').addEventListener('click',e=>{
+  if(!draft.cards.length)return;
+  if(!draft.name.trim())draft.name=draft.commander?draft.commander+' deck':'My deck';
+  draft.saved=true;const copy=JSON.parse(JSON.stringify(draft));
+  const i=S.decks.findIndex(x=>x.id===draft.id);if(i>=0)S.decks[i]=copy;else S.decks.unshift(copy);
+  save('decks');keepDraft();syncCraftForm();renderCraft();renderDecks();
+});
+$('#mcopy').addEventListener('click',e=>{if(draft.cards.length)copyText(deckText(draft),e.target)});
+$('#mnew').addEventListener('click',e=>{
+  const b=e.target;
+  if(draft.cards.length&&!draft.saved&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Unsaved changes. Tap again';setTimeout(()=>{delete b.dataset.sure;b.textContent='New deck'},4000);return}
+  delete b.dataset.sure;b.textContent='New deck';draft=newDraft();keepDraft();syncCraftForm();renderCraft();
+});
+attachSuggest($('#madd'));attachSuggest($('#addname'));attachSuggest($('#cmd'),{onlyCmd:true});attachSuggest($('#mcmd'),{onlyCmd:true,onPick:c=>{setCommander(c.name);craftChanged()}});
+function editDeck(d){draft=JSON.parse(JSON.stringify(d));if(!draft.bracket&&draft.format==='commander')draft.bracket=2;keepDraft();syncCraftForm();location.hash='craft';route();scrollTo(0,0)}
+function enrichCollection(){let ch=false;for(const c of S.cards){const f=findCard(c.name);if(f&&(!c.type||c.name!==f.name)){c.name=f.name;c.type=f.type;c.colors=[...f.colors];c.cmc=f.mv;ch=true}}if(ch)save('cards')}
+
+/* ---------- official precons ---------- */
+const PRE={data:null,loading:null};
+async function loadPrecons(){if(PRE.data)return PRE.data;if(!PRE.loading)PRE.loading=fetch('precons.json').then(r=>r.json()).then(j=>{PRE.data=j.decks||[];return PRE.data}).catch(()=>{PRE.loading=null;return []});return PRE.loading}
+function bracketEst(cards){const g=cards.filter(([n])=>isGC(n)).length;return g>=4?4:g>=1?3:2}
+function preDeck(p){
+  const cmd=p.commander;
+  return {id:'pre-'+p.id,name:p.name,format:'commander',bracket:bracketEst(p.cards),src:'any',commander:cmd.join(' + '),
+    cards:p.cards.map(([n,q])=>({name:n,qty:q,cat:cmd.includes(n)?'Commander':catOf((findCard(n)||{}).type),why:''})),
+    strategy:'',tips:[],warnings:[],pros:[],cons:[],created:Date.now(),saved:false,precon:{set:p.set,date:p.date,source:p.source,name:p.name}};
+}
+function preOwned(p){return p.cards.reduce((s,[n,q])=>s+(isBasic(n)?q:Math.min(owned(n),q)),0)}
+function prePrice(p){return p.cards.reduce((s,[n,q])=>s+priceOf(n)*q,0)}
+async function renderPrecons(){
+  const box=$('#prelist');if(!PRE.data){box.innerHTML='<div class="empty">Loading precons…</div>';await loadPrecons()}
+  const q=norm($('#preq').value),cols=[...document.querySelectorAll('#precol input:checked')].map(i=>i.value);
+  const list=PRE.data.filter(p=>{const id=[...new Set(p.commander.flatMap(n=>[...((findCard(n)||{}).identity||'')]))];
+    if(cols.length&&!cols.every(c=>c==='C'?!id.length:id.includes(c)))return false;
+    if(!q)return true;return norm([p.name,p.set,...p.commander,...p.commander.map(n=>(findCard(n)||{}).de||'')].join(' ')).includes(q)});
+  $('#precount').textContent=`${list.length} of ${PRE.data.length} precons`;
+  box.innerHTML=list.length?list.slice(0,80).map(p=>{const id=[...new Set(p.commander.flatMap(n=>[...((findCard(n)||{}).identity||'')]))].sort((a,b)=>'WUBRG'.indexOf(a)-'WUBRG'.indexOf(b));const own=S.cards.length?preOwned(p):null,pr=dbReady()?prePrice(p):0;
+    return `<button class="crow btn prow" data-pre="${esc(p.id)}"><div><div class="n"><span data-n>${esc(p.name)}</span> <span class="pips">${(id.length?id:['C']).map(pip).join('')}</span></div><div class="t"><span data-n>${esc(p.commander.map(dn).join(' + '))}</span></div><div class="t">${esc(p.set)} · ${esc(String(p.date).slice(0,4))} · ≈ Bracket ${bracketEst(p.cards)}${pr?' · ≈ '+eur(pr):''}${own!=null?` · ${own}/100 owned`:''}</div></div><span class="mute">Open</span></button>`}).join('')+(list.length>80?`<div class="empty small">Showing 80 of ${list.length}. Search to narrow it down.</div>`:''):'<div class="empty">No precons match.</div>';
+}
+$('#dtabs').addEventListener('change',()=>{const pre=val('dt')==='pre';$('#mydecks').style.display=pre?'none':'block';$('#prewrap').style.display=pre?'block':'none';$('#deckview').innerHTML='';if(pre)renderPrecons()});
+$('#preq').addEventListener('input',()=>renderPrecons());$('#precol').addEventListener('change',()=>renderPrecons());
+$('#prelist').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE.data.find(x=>x.id===b.dataset.pre);if(!p)return;const d=preDeck(p);renderDeck(d,$('#deckview'),false);$('#deckview').scrollIntoView({behavior:'smooth'})});
+function upgradePrecon(d,out){
+  const box=out.querySelector('.upg'),bud=box.querySelector('.upgb').value.trim(),br=Number(box.querySelector('.upgbr').value);
+  const base=d.base||d.cards.map(c=>[c.name,c.qty]);
+  const o={fmt:'commander',br,src:'any',cmd:d.commander,wish:`Upgrade of the official precon "${(d.precon||{}).name||d.name}"`,budget:bud,keepId:false,base,precon:d.precon};
+  const p=`You are an expert Magic: The Gathering deck builder. Upgrade this official Commander precon "${(d.precon||{}).name||d.name}" (${(d.precon||{}).set||''}). Keep its commander, theme and game plan, but make it clearly stronger and more consistent.\n${rules('commander',br)}\n${commanderBrief(d.commander)}${bud?`Budget for the cards you ADD: ${bud}${budgetNum(bud)?` = €${budgetNum(bud)} total for new cards (Cardmarket prices from search_cards/get_cards, field eur). Cards already in the precon are free.`:''}\n`:'No budget limit, but prefer good value.\n'}Make roughly 12-25 swaps; cut the weakest, off-plan and tapped lands first.\nCurrent precon list:\n${deckText(d)}\n`+OUT.replace('"warnings":','"changes":[{"out":"card removed","in":"card added","why":"max 10 words"}],"warnings":')+'\nList every swap in "changes". The cards list is the complete upgraded 100-card deck.';
+  location.hash='build';run(p,o,$('#deckout'));
+}
+function diffChanges(base,cards,ai){
+  const b={},f={};base.forEach(([n,q])=>b[n]=(b[n]||0)+q);cards.forEach(c=>f[c.name]=(f[c.name]||0)+c.qty);
+  const outs=[],ins=[];Object.keys(b).forEach(n=>{for(let i=0;i<b[n]-(f[n]||0);i++)outs.push(n)});Object.keys(f).forEach(n=>{for(let i=0;i<f[n]-(b[n]||0);i++)ins.push(n)});
+  const why={},pair={};(ai||[]).forEach(x=>{const i=findCard(x.in),o=findCard(x.out);if(i){why[i.name]=x.why;if(o)pair[i.name]=o.name}});
+  const res=[],left=outs.slice();
+  ins.forEach(n=>{let o=pair[n]&&left.includes(pair[n])?pair[n]:left[0];if(o!=null)left.splice(left.indexOf(o),1);res.push({out:o||'',in:n,why:why[n]||''})});
+  left.forEach(o=>res.push({out:o,in:'',why:''}));return res;
+}
+function upgradeCost(d){if(!d.base)return 0;const b={};d.base.forEach(([n,q])=>b[n]=(b[n]||0)+q);return d.cards.reduce((s,c)=>s+priceOf(c.name)*Math.max(0,c.qty-(b[c.name]||0)),0)}
+/* ---------- Auto-Brew: rule-based deck builder, no AI ---------- */
+const MECH=[['amass',/\bamass\b|\barmy\b/],['tokens',/\btokens?\b/],['+1/+1 counters',/\+1\/\+1 counter|proliferate/],['sacrifice',/\bsacrifice/],['graveyard',/graveyard|\bmill\b/],['card draw',/\bdraws? (a|two|three|cards?)/],['lifegain',/gains? (\d+ )?life|lifelink/],['flying',/\bflying\b/],['artifacts',/\bartifacts?\b/],['enchantments',/\benchantments?\b/],['equipment',/\bequip(ment|ped)?\b/],['spells',/instant or sorcery|noncreature spell|instants? and sorcer/],['landfall',/landfall|whenever a land (you control )?enters/],['treasure',/\btreasure/],['blink',/exile (another )?target (creature|permanent) you control.{0,40}return/],['dies',/\bdies\b/],['attack',/whenever .{0,30}attacks?/],['discard',/\bdiscards?\b/],['planeswalkers',/\bplaneswalkers?\b|loyalty/],['counterspells',/counter target spell/],['dragons',/\bdragons?\b/],['the Ring',/the ring tempts/],['energy',/\{e\}|energy counter/],['poison',/\bpoison|\binfect\b|toxic/],['monarch',/\bmonarch\b|initiative/],['vehicles',/\bvehicles?\b|\bcrew\b/],['food',/\bfood\b/],['clues',/\bclues?\b|investigate/],['copy',/\bcop(y|ies)\b/],['legends',/\blegendary\b/]];
+const TSTOP=new Set(['the','and','of','a','an','it','you','card','time','will','power','army','token','child','shield','incarnation','avatar','noble','god','legend','hero','citizen']);
+const STOP=new Set('with that this from have more lots very easy deck cards card beginner want build make like good some them they their your into only also just play plays playing'.split(' '));
+const COLW={white:'W',weiss:'W',weiß:'W',blue:'U',blau:'U',black:'B',schwarz:'B',red:'R',rot:'R',green:'G','grün':'G',gruen:'G'};
+const GUILD={azorius:'WU',dimir:'UB',rakdos:'BR',gruul:'RG',selesnya:'GW',orzhov:'WB',izzet:'UR',golgari:'BG',boros:'RW',simic:'GU',esper:'WUB',grixis:'UBR',jund:'BRG',naya:'RGW',bant:'GWU',abzan:'WBG',jeskai:'URW',sultai:'BGU',mardu:'RWB',temur:'GUR'};
+let TRIBES=null,OQM=null;const OQ=n=>OQM?(OQM.get(norm(n))||0):owned(n);const buildOQ=()=>{OQM=new Map();for(const c of S.cards)OQM.set(norm(c.name),(OQM.get(norm(c.name))||0)+c.qty)};
+function tribeSet(){if(TRIBES)return TRIBES;TRIBES=new Map();for(const r of DBX.rows){const t=r[1];if(t.includes('—')&&/Creature|Kindred|Tribal/.test(t))for(const w of t.split('—')[1].split(/\s+/))if(w.length>2)TRIBES.set(w.toLowerCase(),w)}return TRIBES}
+const singular=w=>{w=w.toLowerCase();const m={elves:'elf',dwarves:'dwarf',wolves:'wolf',werewolves:'werewolf',mice:'mouse',fungi:'fungus',sphinxes:'sphinx',foxes:'fox',octopi:'octopus'};return m[w]||(w.endsWith('ies')?w.slice(0,-3)+'y':w.endsWith('s')?w.slice(0,-1):w)};
+function themesFrom(texts,wish){
+  const tr=tribeSet(),txt=texts.join(' ').toLowerCase(),wl=String(wish||'').toLowerCase();
+  const mech=MECH.filter(([l,re])=>re.test(txt)&&l!=='legends').map(m=>m[0]);const wmech=MECH.filter(([l,re])=>re.test(wl)||wl.includes(l)).map(m=>m[0]);
+  const tribes=new Set();for(const w of (txt+' '+wl).match(/[a-zà-ÿ]+/g)||[]){const s=singular(w);if(TSTOP.has(s))continue;if(tr.has(s)&&!['human','soldier','warrior','wizard','spirit','construct'].includes(s)||tr.has(s)&&wl.includes(w))tribes.add(tr.get(s))}
+  const words=(wl.match(/[a-zà-ÿ]{4,}/g)||[]).filter(w=>!STOP.has(w)&&!COLW[w]&&!GUILD[w]&&!tr.has(singular(w)));
+  return {mech:[...new Set([...mech,...wmech])].slice(0,6),wmech,tribes:[...tribes].slice(0,3),words:words.slice(0,6)};
+}
+const GENERIC=new Set(['card draw','flying','attack','dies','tokens','discard','copy','sacrifice']);
+const POP=r=>r[6]?4-Math.log10(r[6]):-0.6;
+function synergy(r,text,th){
+  let s=0;const t=r[1],tl=text.toLowerCase();
+  for(const tb of th.tribes){if(new RegExp('\\b'+tb+'\\b').test(t))s+=4;else if(tl.includes(tb.toLowerCase()))s+=1.5}
+  for(const m of th.mech){const re=(MECH.find(x=>x[0]===m)||[])[1];if(re&&re.test(tl))s+=th.wmech.includes(m)?2.5:GENERIC.has(m)?0.6:2}
+  for(const w of th.words)if(tl.includes(w)||t.toLowerCase().includes(w))s+=2;
+  return s;
+}
+const BADTYPE=/Conspiracy|Scheme|Plane\b|Phenomenon|Vanguard|Dungeon|Attraction|Contraption|Stickers|Hero\b/;
+const LANDBAD=/opening hand|devotion|spend this mana only to cast (a )?(colorless|artifact)|can't be countered.{0,20}spells of the chosen type/i;
+const BASIC={W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'};
+function pickColours60(o,a){
+  if(a&&a.colors)return a.colors;
+  const wl=(o.wish||'').toLowerCase();for(const [g,c] of Object.entries(GUILD))if(wl.includes(g))return c;
+  let c='';for(const [w,k] of Object.entries(COLW))if(wl.includes(w)&&!c.includes(k))c+=k;if(c)return 'WUBRG'.split('').filter(k=>c.includes(k)).join('');
+  if(o.src!=='any'&&S.cards.length){const n={W:0,U:0,B:0,R:0,G:0};S.cards.forEach(x=>(x.colors||[]).forEach(k=>n[k]+=x.qty));const top=Object.entries(n).sort((x,y)=>y[1]-x[1]).filter(x=>x[1]>0).slice(0,2).map(x=>x[0]);if(top.length)return 'WUBRG'.split('').filter(k=>top.includes(k)).join('')}
+  const th=themesFrom([],o.wish);if(th.tribes.length||th.mech.length){const n={W:0,U:0,B:0,R:0,G:0};DBX.rows.forEach((r,i)=>{if(r[6]&&r[6]<8000&&r[4].length===1&&synergy(r,DBX.txt[i][1],th)>=2)n[r[4]]++});const top=Object.entries(n).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>x[0]);return 'WUBRG'.split('').filter(k=>top.includes(k)).join('')}
+  return 'R';
+}
+function autoCommander(o,th){
+  const pop=META&&META.commander?META.commander.map(c=>c.name):[];let best=null,bs=-1e9;
+  DBX.rows.forEach((r,i)=>{if(!(r[5]&16)||!(r[5]&1)||r[5]&64)return;if(o.src==='owned'&&!OQ(r[0]))return;if(o.br<4&&r[5]&8&&o.br<3)return;
+    const s=synergy(r,DBX.txt[i][1],th)*1.5+POP(r)+(pop.includes(r[0])?1.5:0)+(o.src==='mixed'&&OQ(r[0])?3:0);if(s>bs){bs=s;best=r[0]}});
+  return best;
+}
+async function autoBrew(o){
+  await loadDB();await loadText();buildOQ();const txt=DBX.txt,fmt=o.fmt,isC=fmt==='commander';
+  const gcLim=isC?(BR[o.br||2]||BR[2]).gc:99;
+  const mi=o.meta||'',metaStd=META&&mi.startsWith('std:')&&mi!=='std:beat'?META.standard[mi.split(':')[1]]:null;
+  if(isC&&mi.startsWith('cedh:')&&mi!=='cedh:all'&&META)o.cmd=META.cedh[mi.split(':')[1]].commanders.join(' + ');
+  let th0=themesFrom([],o.wish),cmds=[];
+  if(isC){
+    cmds=String(o.cmd||'').split(/\s*\+\s*/).map(n=>findCard(n)).filter(Boolean);
+    if(!cmds.length){const n=autoCommander(o,th0);if(!n)throw new Error(o.src==='owned'?'No commander in your collection. Scan one, or pick "Any cards".':'No fitting commander found.');cmds=[findCard(n)]}
+  }
+  const id=isC?'WUBRG'.split('').filter(k=>cmds.some(c=>c.identity.includes(k))).join(''):pickColours60(o,metaStd);
+  const th=themesFrom(cmds.map(c=>txt[c.i][1].replace(new RegExp(c.name.split(',')[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'')),o.wish);const aggro=/aggro|fast|burn|schnell/i.test(o.wish||'');
+  const lim=budgetNum(o.budget),budgetAll=o.src!=='owned'&&lim?lim:0,maxCard=budgetAll?Math.max(1,budgetAll*(isC?.12:.15)):1e9;
+  const cmdNames=new Set(cmds.map(c=>c.name));const pool=[],lands=[];
+  for(let i=0;i<DBX.rows.length;i++){
+    const r=DBX.rows[i],f=r[5];if(f&64||BADTYPE.test(r[1])||cmdNames.has(r[0])||isBasic(r[0]))continue;
+    if(isC&&!(f&1))continue;if(fmt==='standard'&&!(f&4))continue;if(fmt==='casual'&&!r[6]&&!(f&4))continue;
+    if([...r[4]].some(k=>!id.includes(k)))continue;
+    if(o.src==='owned'&&!OQ(r[0]))continue;
+    if(f&8&&gcLim===0)continue;
+    const price=r[8]||0;if(price>maxCard&&!(o.src==='mixed'&&OQ(r[0])))continue;
+    const own=OQ(r[0])>0,syn=synergy(r,txt[i][1],th),c={i,r,name:r[0],mv:r[2],roles:r[11],price,own,syn,pop:POP(r),creature:/Creature/.test(r[1]),gc:!!(f&8),legend:/Legendary/.test(r[1])};
+    c.base=c.syn+c.pop*1.2+(o.src==='mixed'&&own?3:0);
+    if(/Land/.test(r[1])&&!/^(Instant|Sorcery)/.test(r[1]))lands.push(c);else pool.push(c);
+  }
+  const chosen=new Map();let gcN=0,buys=0;
+  const can=c=>!chosen.has(c.name)&&(!c.gc||gcN<gcLim)&&(o.src!=='mixed'||c.own||buys<15);
+  const take=(c,role,q)=>{chosen.set(c.name,{c,role,qty:q||1});if(c.gc)gcN++;if(o.src==='mixed'&&!c.own)buys++};
+  const L=isC?(Number(o.br)===5?30:37):(aggro?21:metaStd?24:23);
+  const nonland=isC?100-cmds.length-L:60-L;
+  if(isC){
+    const roles=[['ramp',1,Number(o.br)===5?14:10,3],['draw',2,10,4],['removal',4,9,4],['wipes',8,Number(o.br)<=1?1:2,6]];
+    for(const [rn,bit,n,mvMax] of roles){
+      const cand=pool.filter(c=>c.roles&bit&&can(c)).map(c=>({c,s:c.base+(c.syn>0?1:0)-Math.max(0,c.mv-mvMax)*1.5-(rn==='ramp'&&c.creature&&!th.tribes.length?0.3:0)})).sort((a,b)=>b.s-a.s);
+      let k=0;for(const x of cand){if(k>=n)break;if(!can(x.c))continue;take(x.c,rn);k++}
+    }
+    const caps={6:6,5:8,4:13},cnt={};const cap=c=>{const m=Math.min(6,Math.floor(c.mv));if(m<4)return true;return (cnt[m]||0)<(caps[m]||99)};
+    for(const v of chosen.values()){const m=Math.min(6,Math.floor(v.c.mv));cnt[m]=(cnt[m]||0)+1}
+    const cand=pool.filter(c=>can(c)).map(c=>({c,s:c.syn*2+c.pop+(th.tribes.length&&c.creature&&c.syn>=4?1.5:0)-(c.mv>=6?1:0)+(o.src==='mixed'&&c.own?3:0)})).sort((a,b)=>b.s-a.s);
+    for(const x of cand){if(chosen.size>=nonland)break;if(!can(x.c)||!cap(x.c))continue;take(x.c,'synergy');const m=Math.min(6,Math.floor(x.c.mv));cnt[m]=(cnt[m]||0)+1}
+  }else{
+    let slots=nonland;const key=metaStd?metaStd.keyCards.map(n=>pool.find(c=>c.name===findCard(n).name)||null).filter(Boolean):[];
+    for(const c of key){if(slots<=0)break;const q=Math.min(c.legend?2:4,slots);take(c,'key',q);slots-=q}
+    const pt=c=>{const m=String(txt[c.i][2]||'').match(/^(\d+)\/(\d+)/);return m?+m[1]+(+m[2])*.5:0};
+    const edhOnly=c=>/commander|each opponent|monarch|partner/i.test(txt[c.i][1])||(c.roles&1&&!c.creature)||/Equipment/.test(c.r[1])&&c.syn<2;
+    const v60=c=>c.syn*2+c.pop*.5-(edhOnly(c)?3:0)-Math.max(0,c.mv-(aggro?2:3))*(aggro?1.6:1)+(c.creature?Math.min(3,(pt(c)-c.mv)*.6):0)+(aggro&&/haste|prowess|deals? \d+ damage to any target/i.test(txt[c.i][1])?1.5:0);
+    const rem=pool.filter(c=>c.roles&4&&can(c)&&c.mv<=(aggro?2:4)&&!edhOnly(c)).sort((a,b)=>(v60(b)+(b.roles&4?1:0))-(v60(a)+(a.roles&4?1:0))).slice(0,aggro?3:2);
+    for(const c of rem){if(slots<=0)break;const q=Math.min(4,slots);take(c,'removal',q);slots-=q}
+    const crt=pool.filter(c=>c.creature&&can(c)).map(c=>({c,s:v60(c)})).sort((a,b)=>b.s-a.s);
+    for(const x of crt){if(slots<=0||[...chosen.values()].filter(v=>v.c.creature).reduce((s,v)=>s+v.qty,0)>=22)break;if(!can(x.c))continue;const q=Math.min(x.c.legend?2:4,slots);take(x.c,'creature',q);slots-=q}
+    const oth=pool.filter(c=>can(c)).map(c=>({c,s:v60(c)})).sort((a,b)=>b.s-a.s);
+    for(const x of oth){if(slots<=0)break;if(!can(x.c))continue;const q=Math.min(x.c.legend?2:4,slots);take(x.c,'synergy',q);slots-=q}
+  }
+  // mana base
+  const pips={W:0,U:0,B:0,R:0,G:0};for(const v of chosen.values())for(const ch of (v.c.r[9]||'')){const u=ch.toUpperCase();pips[u]+=(ch===u?1:.5)*v.qty}
+  const ncol=id.length,landPicks=[];
+  let nb=isC?[12,2,9,14,17,19][ncol]:(ncol>=2?Math.min(8,L-14):0);
+  const lc=lands.filter(c=>{const t=txt[c.i][1];if(!can(c)||LANDBAD.test(t))return false;if(!isC&&/commander/i.test(t))return false;if(/choose a creature type|shares a creature type/i.test(t)&&!th.tribes.length)return false;if(/^(Reflecting Pool|The Mycosynth Gardens|Gemstone Caverns|Nykthos, Shrine to Nyx)$/.test(c.name))return false;{const tr=tribeSet();for(const w of t.match(/\b[A-Z][a-z]+\b/g)||[]){const k=w.toLowerCase();if(tr.has(k)&&!TSTOP.has(k)&&!['spirit','human'].includes(k)&&!th.tribes.includes(tr.get(k))&&new RegExp('\\b'+w+'s? (creature )?(spell|card|you control)','').test(t))return false}}if(!ncol)return c.r[10]==='C'||/\{C\}/.test(t);if(!c.r[10]||![...c.r[10]].some(k=>id.includes(k)))return false;if(ncol===1&&c.r[10].length>1)return false;return true}).map(c=>{const cov=[...c.r[10]].filter(k=>id.includes(k)).length;const tapped=/enters (the battlefield )?tapped/i.test(txt[c.i][1])&&!/unless/i.test(txt[c.i][1]);return {c,cov,s:c.pop+(ncol>1?cov*.8:0)-(tapped?1.2:0)+(c.syn?1:0)}}).filter(x=>ncol<=1||x.cov>=2).filter(x=>isC||ncol<=1||x.cov===ncol||x.cov>=2).sort((a,b)=>b.s-a.s);
+  for(const x of lc){if(landPicks.length>=nb)break;if(!can(x.c))continue;const q=isC||x.c.legend?1:Math.min(4,nb-landPicks.reduce((s,y)=>s+y.q,0));take(x.c,'land',q);landPicks.push({c:x.c,q});if(!isC&&landPicks.reduce((s,y)=>s+y.q,0)>=nb)break}
+  const nbCount=landPicks.reduce((s,y)=>s+y.q,0);let basics=L-nbCount;
+  const basicsOut={};if(!ncol){basicsOut.Wastes=basics}else{const tp=id.split('').reduce((s,k)=>s+pips[k],0)||1;let left=basics;id.split('').forEach((k,j)=>{const n=j===ncol-1?left:Math.max(Math.round(basics*pips[k]/tp),pips[k]>0?Math.ceil(basics*.12):0);const q=Math.min(left,n);basicsOut[BASIC[k]]=q;left-=q})}
+  // budget: swap expensive picks for cheaper ones in the same role
+  const cost=()=>[...chosen.values()].reduce((s,v)=>s+(o.src==='mixed'&&v.c.own?0:v.c.price*v.qty),0);
+  if(budgetAll){let guard=0;while(cost()>budgetAll*.97&&guard++<150){
+    const ex=[...chosen.values()].filter(v=>!(o.src==='mixed'&&v.c.own)).sort((a,b)=>b.c.price*b.qty-a.c.price*a.qty)[0];if(!ex||!ex.c.price)break;
+    chosen.delete(ex.c.name);if(ex.c.gc)gcN--;
+    const same=(ex.role==='land'?lands:pool).filter(c=>can(c)&&c.price<ex.c.price*.5&&(ex.role==='land'?(c.r[10]&&[...c.r[10]].filter(k=>id.includes(k)).length>=Math.min(2,ncol)):(ex.role==='synergy'||ex.role==='creature'||ex.role==='key'?true:c.roles&{ramp:1,draw:2,removal:4,wipes:8}[ex.role]))).sort((a,b)=>b.base-a.base)[0];
+    if(same)take(same,ex.role,ex.qty);else if(ex.role==='land'){const k=id[0];if(k)basicsOut[BASIC[k]]=(basicsOut[BASIC[k]]||0)+ex.qty}}}
+  // assemble
+  const cards=[];cmds.forEach(c=>cards.push({name:c.name,qty:1,cat:'Commander',why:'Commander'}));
+  const whyOf={ramp:'Ramp',draw:'Card draw',removal:'Removal',wipes:'Board wipe',land:'Mana fixing',key:'Meta core card',creature:'Threat',synergy:'Synergy'};
+  for(const v of chosen.values())cards.push({name:v.c.name,qty:v.qty,cat:catOf(v.c.r[1]),why:whyOf[v.role]+(v.role!=='land'&&v.c.syn>=2&&v.role!=='synergy'?' + synergy':'')});
+  for(const [n,q] of Object.entries(basicsOut))if(q>0)cards.push({name:n,qty:q,cat:'Land',why:'Basic land'});
+  const size=isC?100:60;let tot=cards.reduce((s,c)=>s+c.qty,0);
+  if(tot!==size){const b=cards.filter(c=>isBasic(c.name)).sort((a,b)=>b.qty-a.qty)[0]||(cards.push({name:BASIC[id[0]]||'Wastes',qty:0,cat:'Land',why:'Basic land'}),cards[cards.length-1]);b.qty+=size-tot;if(b.qty<=0)cards.splice(cards.indexOf(b),1)}
+  const themeTxt=[...th.tribes,...th.mech].slice(0,4),nameTh=[...th.tribes,...th.mech.filter(m=>!GENERIC.has(m))][0];
+  const cmdTxt=cmds.map(c=>c.name).join(' + ');
+  return {name:isC?`${cmds.map(c=>c.name.split(',')[0].replace(/ the .*$/,'')).join(' & ')} ${nameTh?nameTh.replace(/^\w/,x=>x.toUpperCase())+' ':''}Brew`:`${metaStd?metaStd.name:(id.split('').map(k=>MN[k].split(' ')[0]).join('-')+(themeTxt[0]?' '+themeTxt[0]:''))} (Auto)`,
+    commander:cmdTxt,strategy:isC?`Built around ${themeTxt.length?themeTxt.join(', '):'the commander'} with a proven core: ${[...chosen.values()].filter(v=>v.role==='ramp').length} ramp, ${[...chosen.values()].filter(v=>v.role==='draw').length} card draw, ${[...chosen.values()].filter(v=>v.role==='removal').length} removal and ${[...chosen.values()].filter(v=>v.role==='wipes').length} board wipes.`:`${metaStd?`Tournament archetype ${metaStd.name}: `:''}${id.split('').map(k=>MN[k].split(' ')[0]).join('-')} ${themeTxt.length?themeTxt.join(', ')+' ':''}deck with efficient threats and removal.`,
+    cards,tips:[isC?'Play ramp early, hold removal for real threats.':'Curve out with your cheapest threats.','Mulligan hands with fewer than 2 or more than 5 lands.'],
+    warnings:['Built by Manabrew\'s rules from the card database, not by AI. Check the synergy picks and swap cards you don\'t like.'],themes:themeTxt,auto:true};
+}
+function autoUpgrade(d,bud,br){
+  const lim=budgetNum(bud),cmds=String(d.commander).split(/\s*\+\s*/).map(n=>findCard(n)).filter(Boolean),id='WUBRG'.split('').filter(k=>cmds.some(c=>c.identity.includes(k))).join('');
+  const th=themesFrom(cmds.map(c=>DBX.txt[c.i][1]),'');const gcLim=(BR[br]||BR[3]).gc;
+  const inDeck=new Set(d.cards.map(c=>c.name));let gcN=d.cards.filter(c=>isGC(c.name)).length,spent=0;
+  const val=r=>synergy(r,DBX.txt[DBX.byName.get(norm(r[0]))][1],th)+POP(r)*1.2;
+  const cards=d.cards.map(c=>({...c}));const changes=[];
+  const weak=cards.filter(c=>c.cat!=='Commander'&&!/Land/.test((findCard(c.name)||{}).type||'')).map(c=>{const f=findCard(c.name);return {c,f,v:f?val(DBX.rows[f.i]):-5,role:f?DBX.rows[f.i][11]:0}}).sort((a,b)=>a.v-b.v);
+  const pool=[];DBX.rows.forEach((r,i)=>{if(!(r[5]&1)||r[5]&64||inDeck.has(r[0])||isBasic(r[0])||/Land/.test(r[1])||BADTYPE.test(r[1]))return;if([...r[4]].some(k=>!id.includes(k)))return;if(r[5]&8&&gcLim===0)return;pool.push({r,v:val(r),price:r[8]||0,gc:!!(r[5]&8),roles:r[11]})});
+  pool.sort((a,b)=>b.v-a.v);
+  for(const w of weak){if(changes.length>=20)break;
+    const bit=[1,2,4,8].find(b=>w.role&b)||0;
+    const pick=pool.find(p=>!inDeck.has(p.r[0])&&(bit?p.roles&bit:true)&&p.v>w.v+1.2&&(!lim||spent+p.price<=lim)&&(!p.gc||gcN<gcLim));
+    if(!pick)continue;inDeck.add(pick.r[0]);if(pick.gc)gcN++;if(w.f&&isGC(w.f.name))gcN--;spent+=pick.price;
+    const i=cards.indexOf(w.c);cards[i]={name:pick.r[0],qty:1,cat:catOf(pick.r[1]),why:bit?{1:'Better ramp',2:'Better card draw',4:'Better removal',8:'Better board wipe'}[bit]:'Stronger synergy'};
+    changes.push({out:w.c.name,in:pick.r[0],why:bit?{1:'Better ramp',2:'Better card draw',4:'Better removal',8:'Better board wipe'}[bit]:'Stronger synergy'})}
+  const base=d.base||d.cards.map(c=>[c.name,c.qty]);
+  return {...d,id:'d'+Date.now().toString(36),name:d.name+' (Auto-upgrade)',bracket:br,budget:bud,cards,base,changes:diffChanges(base,cards,changes),saved:false,auto:true,pros:[],cons:[],warnings:['Upgraded by Manabrew\'s rules (popularity, role and synergy), not by AI.'],created:Date.now()};
+}
+window.autoBrew=autoBrew;
+/* ---------- decks ---------- */
+function renderDecks(){
+  $('#dlist').innerHTML=!S.decks.length?`<div class="empty panel">No saved decks yet. Build one on the <a href="#build">Build</a> tab.</div>`:
+    S.decks.map(d=>{const n=d.cards.reduce((s,c)=>s+c.qty,0);return `<button class="crow btn" data-open="${esc(d.id)}"><div><div class="n">${esc(d.name)}</div><div class="t">${esc(FMT[d.format].label)}${d.bracket?' · B'+d.bracket:''} · ${n} cards${d.commander?' · '+esc(d.commander):''} · ${new Date(d.created).toLocaleDateString(L())}</div></div><span class="mute">Open</span></button>`}).join('');
+}
+$('#dlist').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const d=S.decks.find(x=>x.id===b.dataset.open);if(d){renderDeck(d,$('#deckview'),true);$('#deckview').scrollIntoView({behavior:'smooth'})}});
+
+/* ---------- backup code + standalone app mode ---------- */
+const STANDALONE=!!window.MANABREW_APP;
+const AI_URL='https://claude.ai/artifact/6EcbUu85NWhw5iF4RdzNGp';
+async function makeBackup(){
+  const json=JSON.stringify({v:1,app:'manabrew',at:new Date().toISOString(),cards:S.cards,decks:S.decks});
+  try{if(window.CompressionStream){const s=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'));const b=new Uint8Array(await new Response(s).arrayBuffer());let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return 'MB1:'+btoa(bin)}}catch(e){}
+  return 'MB0:'+btoa(unescape(encodeURIComponent(json)));
+}
+async function readBackup(code){
+  code=String(code||'').trim().replace(/\s+/g,'');const m=code.match(/^MB([01]):(.+)$/);if(!m)throw new Error('bad');
+  let json;
+  if(m[1]==='1'){const bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));json=await new Response(s).text()}
+  else json=decodeURIComponent(escape(atob(m[2])));
+  const d=JSON.parse(json);if(!d||d.app!=='manabrew')throw new Error('bad');return d;
+}
+async function importBackup(code){
+  const d=await readBackup(code);let nc=0,nd=0;
+  for(const c of (Array.isArray(d.cards)?d.cards:[])){if(!c||!c.name)continue;const ex=S.cards.find(x=>norm(x.name)===norm(c.name));const q=Math.max(1,parseInt(c.qty)||1);
+    if(ex){if(q>ex.qty){ex.qty=q;nc++}}else{S.cards.push({name:String(c.name),qty:q,type:String(c.type||''),colors:Array.isArray(c.colors)?c.colors.filter(k=>'WUBRG'.includes(k)):[],cmc:Number(c.cmc)||0,set:String(c.set||'')});nc++}}
+  for(const x of (Array.isArray(d.decks)?d.decks:[])){if(!x||!x.id||!Array.isArray(x.cards))continue;const i=S.decks.findIndex(y=>y.id===x.id);const deck=JSON.parse(JSON.stringify(x));deck.saved=true;if(i>=0)S.decks[i]=deck;else S.decks.unshift(deck);nd++}
+  S.cards.sort((a,b)=>a.name.localeCompare(b.name));save('cards');save('decks');enrichCollection();renderAll();
+  return {nc,nd};
+}
+$('#bkcopy').addEventListener('click',async e=>{const code=await makeBackup();copyText(code,e.target);$('#bkmsg').textContent=`Backup code with ${S.cards.length} cards and ${S.decks.length} decks copied.`});
+$('#bkimport').addEventListener('click',async()=>{try{const r=await importBackup($('#bkin').value);$('#bkin').value='';$('#bkmsg').textContent=`Imported: ${r.nc} cards and ${r.nd} decks updated or added.`}catch(e){$('#bkmsg').textContent="That isn't a valid Manabrew backup code."}});
+if(STANDALONE){
+  document.body.classList.add('app');
+  document.querySelectorAll('input[name=smode]').forEach(i=>i.checked=i.value==='phone');
+}
+$('#bkcopy2').addEventListener('click',async e=>{copyText(await makeBackup(),e.target)});
+/* ---------- routing ---------- */
+function route(){
+  const v=['scan','collection','build','craft','decks'].includes(location.hash.slice(1))?location.hash.slice(1):'scan';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.toggleAttribute('aria-current',a.dataset.v===v)});
+  if(v==='build')syncForm();if(v==='craft')renderCraft();
+}
+function renderAll(){renderCollection();renderDecks();syncForm();syncCraftForm();renderCraft()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+document.documentElement.lang=LANG;document.querySelectorAll('#langsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
+$('#langsw').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b&&b.dataset.l!==LANG)setLang(b.dataset.l)});
+trNode(document.body);
+route();renderAll();init();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
+</html>

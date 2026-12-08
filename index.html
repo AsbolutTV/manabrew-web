@@ -129,6 +129,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
     <strong>Add a card by name</strong>
     <div class="addname"><div><input class="field" id="addname" type="text" placeholder="e.g. Sol Ring" autocomplete="off"></div><button class="btn" id="addbtn">Add</button></div><div id="addmsg"></div>
   </div>
+  <div class="panel" style="margin-top:14px" id="altpanel">
+    <strong>Too expensive? Find cheaper cards</strong>
+    <p class="small mute" style="margin:4px 0 8px">Type a card and see cheaper ones that do the same job. Works for scanned cards too: tap "Cheaper?" next to a price.</p>
+    <div class="addname"><div><input class="field" id="altq" type="text" placeholder="e.g. Rhystic Study" autocomplete="off"></div><button class="btn" id="altgo">Find</button></div>
+  </div>
 </section>
 
 <!-- COLLECTION -->
@@ -362,6 +367,23 @@ nav.tabs a.on{color:light-dark(#075f53,#7ff3de);background:light-dark(#dcf3ed,#0
   <a href="#decks" data-v="decks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M7 4h10"/></svg>Decks</a>
 </nav>
 
+<div class="sheet" id="altsheet" hidden><div class="sheetbg" data-close></div><div class="sheetp" role="dialog" aria-modal="true" aria-labelledby="alttitle"><div class="sheethd"><strong id="alttitle">Cheaper alternatives</strong><button class="btn sm-btn" data-close aria-label="Close">✕</button></div><div id="altbody"></div></div></div>
+<style>
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.sheetp{position:relative;width:min(640px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+@media(min-width:700px){.sheet{align-items:center}.sheetp{border-radius:22px}}
+.sheethd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+body.sheetopen{overflow:hidden}
+.alth,.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.alth{padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:8px}.alth .n,.arow .n{font-weight:700;overflow-wrap:anywhere}.alth .t,.arow .t{font-size:13px;color:var(--mute)}
+.alth .ap{font-size:20px;font-weight:800;color:var(--cu)}
+.altlist{display:grid}.arow{padding:10px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}
+.arow .ar{text-align:right;display:grid;gap:4px;justify-items:end}.arow .ap{font-weight:800}.arow .sv{font-size:13px;font-weight:700;color:var(--brew)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin:2px 2px 0 0}
+.altb{margin-top:6px;font:inherit;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--brew);background:transparent;color:var(--brew);cursor:pointer;min-height:32px}
+.prb{font:inherit;font-weight:700;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:2px 8px;cursor:pointer;min-height:30px}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -452,7 +474,12 @@ const DE={
 'Saving failed. Your last change may not be kept.':'Speichern fehlgeschlagen. Deine letzte Änderung wird eventuell nicht behalten.','Storage is full. Delete some decks or cards.':'Der Speicher ist voll. Lösch ein paar Decks oder Karten.',
 'The AI was not allowed. Tap the button again and allow access.':'Die KI wurde nicht erlaubt. Tipp nochmal auf den Button und erlaub den Zugriff.','Too many AI requests. Wait a minute and try again.':'Zu viele KI-Anfragen. Warte eine Minute und versuch es nochmal.',
 'Backup & transfer':'Sicherung & Übertragung','Move your collection and decks between devices, or between the Android app and the claude.ai version: copy the code here, paste it there.':'Übertrag deine Sammlung und Decks zwischen Geräten oder zwischen der Android-App und der claude.ai-Version: Code hier kopieren, dort einfügen.',
-'Copy backup code':'Sicherungscode kopieren','Builder':'Builder','Auto-Brew · free, offline':'Auto-Brauen · gratis, offline','AI Brew · uses your Claude account':'KI-Brauen · nutzt dein Claude-Konto','Brew':'Brauen','Brew a deck':'Deck brauen','Brewing your deck…':'Dein Deck wird gebraut…',
+'Copy backup code':'Sicherungscode kopieren','Builder':'Builder','Cheaper?':'Günstiger?','Cheaper alternatives':'Günstigere Alternativen','Too expensive? Find cheaper cards':'Zu teuer? Günstigere Karten finden','Find':'Suchen','Looking for cheaper cards…':'Suche günstigere Karten…','Close':'Schließen',
+'Type a card and see cheaper ones that do the same job. Works for scanned cards too: tap "Cheaper?" next to a price.':'Gib eine Karte ein und sieh günstigere, die denselben Job machen. Klappt auch bei gescannten Karten: tipp neben dem Preis auf „Günstiger?“.',
+'No price known for this card.':'Für diese Karte ist kein Preis bekannt.','This card is already cheap.':'Diese Karte ist schon günstig.','No clearly cheaper card does the same job. Sometimes the expensive one is unique.':'Keine deutlich günstigere Karte macht denselben Job. Manchmal ist die teure einzigartig.',
+'This card is already fairly cheap, but here are even cheaper options.':'Diese Karte ist schon recht günstig, hier sind noch günstigere.','Swap in deck':'Im Deck tauschen','Budget swap':'Budget-Tausch',
+"Matched by what the card does, colours, mana cost and how often it's played. Cheaper cards are usually a bit weaker, so check that they fit your deck.":'Gefunden nach dem, was die Karte macht, Farben, Manakosten und wie oft sie gespielt wird. Günstigere Karten sind meist etwas schwächer, prüf also, ob sie in dein Deck passen.',
+'Same colours':'Gleiche Farben','Enters tapped':'Kommt getappt ins Spiel','Very similar text':'Sehr ähnlicher Text','Card draw':'Kartenziehen','Tutor':'Tutor','Creature removal':'Kreatur-Removal','Artifact/enchantment removal':'Artefakt-/Verzauberungs-Removal','Counterspell':'Counterspell','Tokens':'Spielsteine','+1/+1 counters':'+1/+1-Marken','Lifegain':'Lebensgewinn','Reanimation':'Reanimation','Recursion':'Rückholung','Protection':'Schutz','Sacrifice outlet':'Opfer-Outlet','Drain':'Lebensentzug','Extra turn/combat':'Extrazug/-kampf','Copy':'Kopieren','Discard':'Abwerfen','Mill':'Millen','Untap':'Enttappen','Cheat into play':'Direkt ins Spiel','Tax/lock':'Steuer/Lock','Evasion':'Ausweichfähigkeit','Haste':'Eile','Treasure':'Schätze','Team pump':'Team-Pump','Doubling':'Verdopplung','Mass bounce':'Massen-Bounce','Bounce':'Bounce','Tax-or-draw':'Zahlen oder ziehen','Mana per creature':'Mana pro Kreatur','Auto-Brew · free, offline':'Auto-Brauen · gratis, offline','AI Brew · uses your Claude account':'KI-Brauen · nutzt dein Claude-Konto','Brew':'Brauen','Brew a deck':'Deck brauen','Brewing your deck…':'Dein Deck wird gebraut…',
 'Auto-Brew builds a playable deck instantly from the card database, free and offline. AI Brew uses Claude for more creative decks.':'Auto-Brauen baut sofort ein spielbares Deck aus der Kartendatenbank, gratis und offline. KI-Brauen nutzt Claude für kreativere Decks.',
 'Builds from the card database by proven rules: role slots, mana base, bracket, budget and your collection. No AI, no usage limits.':'Baut aus der Kartendatenbank nach bewährten Regeln: Rollen-Slots, Manabasis, Bracket, Budget und deine Sammlung. Keine KI, keine Nutzungslimits.',
 'Claude builds the deck with the card database and the same checks. More creative, uses your Claude usage.':'Claude baut das Deck mit der Kartendatenbank und denselben Checks. Kreativer, verbraucht dein Claude-Kontingent.',
@@ -486,7 +513,7 @@ const DEP=[
 [/^Opening hands with 2–4 lands: (\d+)%$/,'Starthände mit 2–4 Ländern: $1 %'],[/^(\d+) lands?$/,(m,a)=>`${a} ${a==='1'?'Land':'Länder'}`],
 [/^in (\d+) cards( · keepable| · probably a mulligan| · too many lands, mulligan)?$/,(m,a,b)=>`in ${a} Karten${b?{' · keepable':' · behaltbar',' · probably a mulligan':' · eher Mulligan',' · too many lands, mulligan':' · zu viele Länder, Mulligan'}[b]:''}`],
 [/^Meta deck: (.+)$/,'Meta-Deck: $1'],
-[/^Keep (.+)$/,'$1 behalten'],[/^Switch to (.+)$/,'Wechseln zu $1'],[/^"(.+)" is not a card we know\.$/,'„$1“ kennen wir nicht als Karte.'],[/^(.+) can't be your commander\.$/,'$1 kann nicht dein Commander sein.'],
+[/^Keep (.+)$/,'$1 behalten'],[/^(.+) · Cheaper\?$/,'$1 · Günstiger?'],[/^Budget swap, saves (.+)$/,'Budget-Tausch, spart $1'],[/^Switch to (.+)$/,'Wechseln zu $1'],[/^"(.+)" is not a card we know\.$/,'„$1“ kennen wir nicht als Karte.'],[/^(.+) can't be your commander\.$/,'$1 kann nicht dein Commander sein.'],
 [/^(Ramp|Card draw|Removal|Board wipe|Threat|Meta core card) \+ synergy$/,(m,a)=>tx(a)+' + Synergie'],
 [/^Built around (.+) with a proven core: (\d+) ramp, (\d+) card draw, (\d+) removal and (\d+) board wipes\.$/,(m,a,b,c,d,e)=>`Gebaut rund um ${a==='the commander'?'den Commander':a} mit bewährtem Kern: ${b} Ramp, ${c} Kartenziehen, ${d} Removal und ${e} Boardwipes.`],
 [/^(Tournament archetype (.+?): )?([A-Za-z-]+) (.*)deck with efficient threats and removal\.$/,(m,a,b,c,d)=>`${b?'Turnier-Archetyp '+b+': ':''}${c.split('-').map(x=>tx(x)).join('-')}-Deck ${d?'('+d.trim()+') ':''}mit effizienten Bedrohungen und Removal.`],
@@ -1007,7 +1034,7 @@ function renderFound(note,phone){
   if(!found.length){el.innerHTML=`<div class="issues">No card names recognised. ${esc(note)} Try one card at a time, flat, with good light and the name in focus.${aiBtn}</div>`;return}
   el.innerHTML=`<h3 style="font-size:20px;margin-top:6px">Found ${found.length} card${found.length>1?'s':''}</h3><p class="small mute" style="margin:4px 0 0">Check the names. Untick anything wrong, fix typos, set how many you have.</p>
   <div class="found">${found.map((c,i)=>`<div class="frow"><input type="checkbox" data-i="${i}" class="fon" ${c.on?'checked':''} aria-label="Keep card">
-  <div><input type="text" class="fname" data-i="${i}" value="${esc(c.name)}" aria-label="Card name"><div class="meta">${LANG==='de'&&dn(c.name)!==c.name?`<span data-n>${esc(dn(c.name))}</span><br>`:''}${c.orig?`<b style="color:var(--warn)">Read as "${esc(c.orig)}", matched to this card</b><br>`:''}${c.unknown?'<b style="color:var(--warn)">Not found in the card database</b><br>':''}${c.colors.length?`<span class="pips">${c.colors.map(pip).join('')}</span> `:''}${esc(c.type)}${c.set?' · '+esc(c.set):''}${c.conf==='low'?' · <b style="color:var(--warn)">unsure</b>':''}</div></div>
+  <div><input type="text" class="fname" data-i="${i}" value="${esc(c.name)}" aria-label="Card name"><div class="meta">${LANG==='de'&&dn(c.name)!==c.name?`<span data-n>${esc(dn(c.name))}</span><br>`:''}${c.orig?`<b style="color:var(--warn)">Read as "${esc(c.orig)}", matched to this card</b><br>`:''}${c.unknown?'<b style="color:var(--warn)">Not found in the card database</b><br>':''}${c.colors.length?`<span class="pips">${c.colors.map(pip).join('')}</span> `:''}${esc(c.type)}${c.set?' · '+esc(c.set):''}${c.conf==='low'?' · <b style="color:var(--warn)">unsure</b>':''}</div>${priceOf(c.name)>=ALT_MIN?`<button class="altb" data-alt="${esc(c.name)}">${eur(priceOf(c.name))} · Cheaper?</button>`:''}</div>
   <span class="step"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button><span>${c.qty}</span><button data-i="${i}" data-d="1" aria-label="More">+</button></span></div>`).join('')}</div>
   ${note?`<p class="small mute">${esc(note)}</p>`:''}
   <div class="row"><button class="btn pri" id="addfound">Add to collection</button><button class="btn" id="discard">Discard</button>${phone&&ai&&aiImages?'<button class="btn" data-ai>Missing a card? Ask the AI</button>':''}</div>`;
@@ -1048,7 +1075,7 @@ function renderCollection(){
   const q=norm($('#q').value),cols=[...document.querySelectorAll('#colfilter input:checked')].map(i=>i.value);
   const list=S.cards.filter(c=>(!q||norm(c.name+' '+c.type+' '+((findCard(c.name)||{}).de||'')).includes(q))&&(!cols.length||cols.some(k=>k==='C'?!c.colors.length:c.colors.includes(k))));
   $('#clist').innerHTML=!S.cards.length?`<div class="empty panel">No cards yet. Scan some on the <a href="#scan">Scan</a> tab.</div>`:!list.length?`<div class="empty">No cards match.</div>`:
-    list.map(c=>`<div class="crow"><div><div class="n">${nameHTML(c.name)} <span class="pips">${(c.colors.length?c.colors:(c.type?['C']:[])).map(pip).join('')}</span></div><div class="t">${esc(c.type||'Added by name')}${c.set?' · '+esc(c.set):''}${priceOf(c.name)?' · '+eur(priceOf(c.name)):''}</div></div>
+    list.map(c=>`<div class="crow"><div><div class="n">${nameHTML(c.name)} <span class="pips">${(c.colors.length?c.colors:(c.type?['C']:[])).map(pip).join('')}</span></div><div class="t">${esc(c.type||'Added by name')}${c.set?' · '+esc(c.set):''}${priceOf(c.name)?' · '+eur(priceOf(c.name)):''}</div>${priceOf(c.name)>=ALT_MIN&&!isBasic(c.name)?`<button class="altb" data-alt="${esc(c.name)}">Cheaper?</button>`:''}</div>
     <span class="step"><button data-n="${esc(c.name)}" data-d="-1" aria-label="Remove one">−</button><span>${c.qty}</span><button data-n="${esc(c.name)}" data-d="1" aria-label="Add one">+</button></span></div>`).join('');
 }
 $('#clist').addEventListener('click',e=>{
@@ -1195,7 +1222,7 @@ function renderDeck(d,out,inSaved){
   ${scoreHTML(d)}
   ${c.issues.length?`<div class="issues"><strong>Check this</strong><ul>${c.issues.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`:''}
   ${groups.map(([k,l])=>`<div class="grp"><h3><span>${esc(PL[k])}</span><span class="mute">${l.reduce((s,x)=>s+x.qty,0)}</span></h3>
-    ${l.map(x=>`<div class="drow"><span class="q">${x.qty}</span><span>${nameHTML(x.name)}${isGC(x.name)?' <span class="gc">Game Changer</span>':''}${x.why?`<span class="w">${esc(x.why)}</span>`:''}</span><span class="rc">${priceOf(x.name)?`<span class="pr">${eur(priceOf(x.name)*x.qty)}</span>`:''}${showOwn&&!isBasic(x.name)?(owned(x.name)>=x.qty?'<span class="own y">✓ owned</span>':'<span class="own n">to buy</span>'):''}</span></div>`).join('')}</div>`).join('')}
+    ${l.map(x=>`<div class="drow"><span class="q">${x.qty}</span><span>${nameHTML(x.name)}${isGC(x.name)?' <span class="gc">Game Changer</span>':''}${x.why?`<span class="w">${esc(x.why)}</span>`:''}</span><span class="rc">${priceOf(x.name)>=ALT_MIN&&!isBasic(x.name)&&x.cat!=='Commander'?`<button class="pr prb" data-a="alt" data-card="${esc(x.name)}" aria-label="Cheaper alternatives">${eur(priceOf(x.name)*x.qty)} ↓</button>`:priceOf(x.name)?`<span class="pr">${eur(priceOf(x.name)*x.qty)}</span>`:''}${showOwn&&!isBasic(x.name)?(owned(x.name)>=x.qty?'<span class="own y">✓ owned</span>':'<span class="own n">to buy</span>'):''}</span></div>`).join('')}</div>`).join('')}
   ${d.tips.length?`<div class="tips" style="margin-top:14px"><strong>How to play it</strong><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
   ${d.warnings.length?`<div class="issues"><strong>Notes from the AI</strong><ul>${d.warnings.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
   <p class="small mute">${dbReady()?`Card names, colours and legality are checked against the card database (MTGJSON, ${esc(DBX.meta.date)}). Prices are the cheapest Cardmarket listing per card (any printing) on ${esc(DBX.meta.priceDate||DBX.meta.date)}, so a specific printing can cost more.`:"Card names, legality and prices come from the AI's own knowledge. Double-check before buying or playing in a tournament."}</p>
@@ -1213,6 +1240,7 @@ function onDeckClick(e){
   const a=b.dataset.a;
   if(a==='copy')copyText(deckText(d),b);
   if(a==='buy')copyText(check(d).missing.filter(x=>!isBasic(x.name)).map(x=>`${x.qty-Math.min(owned(x.name),x.qty)} ${x.name}`).join('\n'),b);
+  if(a==='alt'){openAlts(b.dataset.card,{deck:d,card:b.dataset.card,out,inSaved:out.id==='deckview'});return}
   if(a==='upg'){upgradePrecon(d,out);return}
   if(a==='autoupg'){const box=out.querySelector('.upg');loadText().then(()=>{const nc=upgCmd(box);if(nc===false)return;const nd=autoUpgrade(d,box.querySelector('.upgb').value.trim(),Number(box.querySelector('.upgbr').value),nc);current=nd;location.hash='build';renderDeck(nd,$('#deckout'),false);$('#deckout').scrollIntoView({behavior:'smooth'})});return}
   if(a==='save'){if(String(d.id).startsWith('pre-'))d.id='d'+Date.now().toString(36);d.saved=true;const i=S.decks.findIndex(x=>x.id===d.id);if(i>=0)S.decks[i]=JSON.parse(JSON.stringify(d));else S.decks.unshift(JSON.parse(JSON.stringify(d)));save('decks');renderDeck(d,out,out.id==='deckview');renderDecks()}
@@ -1557,6 +1585,98 @@ function autoUpgrade(d,bud,br,newCmd){
   return {...d,id:'d'+Date.now().toString(36),name:d.name+(d.newCommander?' · '+d.newCommander.split(',')[0]:'')+' (Auto-upgrade)',bracket:br,budget:bud,cards,base,changes:diffChanges(base,cards,changes),saved:false,auto:true,pros:[],cons:[],warnings:['Upgraded by Manabrew\'s rules (popularity, role and synergy), not by AI.'],created:Date.now()};
 }
 window.autoBrew=autoBrew;
+/* ---------- cheaper alternatives ---------- */
+const ALT_MIN=3;
+const EFX=[['ramp','Ramp',/search your library for (up to \w+ )?(a |two )?(basic )?(land|forest|plains|island|swamp|mountain)|\{t\}(, [^:]*)?: add \{|add (one|two|three) mana|play an additional land/],
+['draw','Card draw',/draws? (a|two|three|four|x|that many|\w+) cards?|draw cards equal/],
+['tutor','Tutor',/search your library for (a|an|up to one) (card|creature|artifact|enchantment|instant|sorcery|planeswalker)/],
+['kill','Creature removal',/(destroy|exile) target (creature|nonland permanent|permanent)|deals? (\d+|x) damage to (target creature|any target)|target creature gets -\d|fights? target/],
+['artench','Artifact/enchantment removal',/(destroy|exile) target (artifact|enchantment|nonland permanent|permanent)/],
+['wipe','Board wipe',/(destroy|exile) all (other )?(creatures|nonland permanents|permanents)|all creatures get -|each creature gets -/],
+['counter','Counterspell',/counter target/],
+['tokens','Tokens',/create .{0,50}tokens?/],
+['counters','+1/+1 counters',/\+1\/\+1 counters?|proliferate/],
+['life','Lifegain',/gains? (\d+|x|that much) life|lifelink/],
+['reanimate','Reanimation',/from (a|your|any) graveyard (on)?to the battlefield/],
+['recursion','Recursion',/from your graveyard to your hand/],
+['protect','Protection',/hexproof|indestructible|protection from|phase out/],
+['sac','Sacrifice outlet',/sacrifice (a|another) (creature|permanent|artifact)[^.]{0,20}:/],
+['drain','Drain',/each opponent loses|target opponent loses \d+ life|loses? (\d+|x) life and you gain|(they|that player) loses? \d+ life|deals? \d+ damage to (that player|each opponent)/],
+['extra','Extra turn/combat',/extra (turn|combat)/],
+['copy','Copy',/copy target|that's a copy|copy of (target|it)/],
+['discard','Discard',/(target player|target opponent|each opponent) discards/],
+['mill','Mill',/\bmills?\b/],
+['untap','Untap',/untap (target|all|each|up to)/],
+['cheat','Cheat into play',/put (a|an|that|up to one) .{0,40}card .{0,40}onto the battlefield/],
+['stax','Tax/lock',/cost \{\d\} more|can't (cast|search|untap)|don't untap/],
+['evasion','Evasion',/flying|trample|menace|can't be blocked|shadow/],
+['haste','Haste',/haste/],
+['treasure','Treasure',/treasure/],
+['anthem','Team pump',/creatures you control (gain [^.]{0,40} and )?get \+|other .{0,20}creatures you control get \+/],
+['massbounce','Mass bounce',/return (all|each) .{0,50}to (their|its) owners?'? hands?|^(?=[\s\S]*to its owner's hand)[\s\S]*\boverload\b/],
+['bounce','Bounce',/return (target|up to \w+ target) .{0,40}to (their|its) owners?'? hands?/],
+['taxdraw','Tax-or-draw',/(draw a card|create a treasure token) unless (that player|they) pays?/],
+['manyc','Mana per creature',/for each (creature|elf|\w+) you control|equal to the number of (creatures|elves)/],
+['double','Doubling',/twice that many|that many plus one|double the number of/]];
+const EFW={evasion:.4,haste:.4,life:.5,draw:.8,tokens:.8,protect:.8,counters:.8,recursion:.8,mill:.6,discard:.7,untap:.6,treasure:.9,bounce:.8};const efw=k=>EFW[EFX[k][0]]??1.6;
+const wsum=m=>{let s=0;for(let k=0;k<EFX.length;k++)if(m&(1<<k))s+=efw(k);return s};
+const coreBit=m=>{let b=-1,w=0;for(let k=0;k<EFX.length;k++)if(m&(1<<k)&&efw(k)>w){w=efw(k);b=k}return b};
+let EFM=null;const AWS=new Set('that this with your from each when whenever into onto their target card cards creature creatures control controls until turn mana spell spells player players opponent opponents battlefield graveyard library hand time instead have then also only other until those them'.split(' '));
+function effOf(i){const r=DBX.rows[i],t=(DBX.txt[i][1]||'').toLowerCase().replace(/\([^)]*\)/g,'').split(r[0].toLowerCase()).join('~');let m=0;EFX.forEach(([,,re],k)=>{if(re.test(t))m|=1<<k});return m}
+function effMasks(){if(!EFM){EFM=new Int32Array(DBX.rows.length);for(let i=0;i<DBX.rows.length;i++)EFM[i]=effOf(i)}return EFM}
+const bits=m=>{let n=0;while(m){m&=m-1;n++}return n};
+const wordsOf=i=>new Set(((DBX.txt[i][1]||'').toLowerCase().replace(/\([^)]*\)/g,'').split(DBX.rows[i][0].toLowerCase()).join(' ').match(/[a-z+\/0-9]{4,}/g)||[]).filter(w=>!AWS.has(w)));
+const jac=(a,b)=>{if(!a.size||!b.size)return 0;let n=0;for(const x of a)if(b.has(x))n++;return n/(a.size+b.size-n)};
+const LANDC={plains:'W',island:'U',swamp:'B',mountain:'R',forest:'G'};
+const landCols=i=>{const r=DBX.rows[i],t=(DBX.txt[i][1]||'').toLowerCase();let c=new Set([...(r[10]||'')].filter(k=>'WUBRG'.includes(k)));for(const [w,k] of Object.entries(LANDC))if(t.includes(w))c.add(k);if(/any color|any one color|commander's color identity/.test(t))'WUBRG'.split('').forEach(k=>c.add(k));return c};
+const subtypes=t=>t.includes('—')?new Set(t.split('—')[1].trim().split(/\s+/)):new Set();
+async function cheaperAlts(name,k){
+  await loadDB();await loadText();const f=findCard(name);if(!f)return null;const i0=f.i,r0=DBX.rows[i0],p0=priceOf(f.name),E=effMasks(),e0=E[i0];
+  const land0=/Land/.test(r0[1])&&!/^(Instant|Sorcery|Creature)/.test(r0[1]),lc0=land0?landCols(i0):null,w0=wordsOf(i0),st0=subtypes(r0[1]);
+  const main=t=>(t.match(/Creature|Planeswalker|Instant|Sorcery|Artifact|Enchantment|Battle|Land/)||[''])[0];const m0=main(r0[1]),max=Math.min(p0*.6,p0-1);
+  const res=[];
+  if(p0>=1)for(let i=0;i<DBX.rows.length;i++){if(i===i0)continue;const r=DBX.rows[i],fl=r[5];
+    if(fl&64||BADTYPE.test(r[1])||isBasic(r[0]))continue;if(r0[5]&1&&!(fl&1))continue;if(r0[5]&4&&!(r0[5]&1)&&!(fl&4))continue;
+    const p=r[8];if(!p||p>max)continue;
+    const land=/Land/.test(r[1])&&!/^(Instant|Sorcery|Creature)/.test(r[1]);if(land!==land0)continue;if(!land0&&[...r[4]].some(c=>!r0[4].includes(c)))continue;
+    let s=0,why=[];
+    if(land0){const lc=landCols(i);if([...lc].some(c=>!lc0.has(c))&&lc.size<5&&lc0.size<5)continue;let ov=0;for(const c of lc0)if(lc.has(c))ov++;if(!ov||ov<Math.min(2,lc0.size))continue;s=ov*1.5+(lc.size===lc0.size?2:0)-(lc.size>=5&&lc0.size<5?2.5:0)+2*jac(w0,wordsOf(i));const tp=/enters (the battlefield )?tapped/i.test(DBX.txt[i][1])&&!/unless|you may pay/i.test(DBX.txt[i][1]);s-=tp?1.2:0;why.push(tp?'Enters tapped':'Same colours');if(e0&E[i])s+=bits(e0&E[i])}
+    else{const sh=e0&E[i],nsh=bits(sh),wj=nsh||e0===0?jac(w0,wordsOf(i)):0;
+      if(e0&&!nsh)continue;if(!nsh&&wj<.25&&!(e0===0&&[...subtypes(r[1])].some(x=>st0.has(x))))continue;
+      const cb=coreBit(e0);s=4*wsum(sh)/(wsum(e0|E[i])||1)+(cb>=0&&sh&(1<<cb)?2.5:0)+2.5*wj+(main(r[1])===m0?1.2:0)-Math.abs(r[2]-r0[2])*.55;
+      const st=subtypes(r[1]);let sto=0;for(const x of st)if(st0.has(x)&&x.length>2)sto++;s+=Math.min(2,sto)*.6;
+      EFX.map(([,lab],kk)=>[lab,kk]).filter(x=>sh&(1<<x[1])).sort((a,b)=>efw(b[1])-efw(a[1])).forEach(x=>why.push(x[0]));if(wj>=.45)why.unshift('Very similar text')}
+    s+=POP(r)*.55;res.push({name:r[0],price:p,save:p0-p,mv:r[2],type:r[1],s,why:why.slice(0,3)})}
+  res.sort((a,b)=>b.s-a.s);return {name:f.name,price:p0,type:r0[1],mv:r0[2],alts:res.slice(0,k||6)};
+}
+let ALTCTX=null;window.cheaperAlts=cheaperAlts;
+async function openAlts(name,ctx){
+  ALTCTX=ctx||null;const sh=$('#altsheet');sh.hidden=false;document.body.classList.add('sheetopen');
+  $('#altbody').innerHTML='<div class="small mute" style="padding:20px 0">Looking for cheaper cards…</div>';
+  const r=await cheaperAlts(name,6);
+  if(!r){$('#altbody').innerHTML=`<div class="issues">"${esc(name)}" is not a card we know.</div>`;return}
+  const head=`<div class="alth"><div><div class="n">${nameHTML(r.name)}</div><div class="t">${esc(r.type)}</div></div><div class="ap">${r.price?eur(r.price):'—'}</div></div>`;
+  let body;
+  if(!r.price)body='<p class="mute">No price known for this card.</p>';
+  else if(r.price<1)body='<p class="mute">This card is already cheap.</p>';
+  else if(!r.alts.length)body='<p class="mute">No clearly cheaper card does the same job. Sometimes the expensive one is unique.</p>';
+  else body=`${r.price<ALT_MIN?'<p class="small mute" style="margin:0 0 8px">This card is already fairly cheap, but here are even cheaper options.</p>':''}<div class="altlist">${r.alts.map(a=>`<div class="arow"><div><div class="n">${nameHTML(a.name)}</div><div class="t">${esc(a.type)}${a.why.length?' · '+a.why.map(w=>`<span class="tag">${esc(w)}</span>`).join(' '):''}</div></div><div class="ar"><div class="ap">${eur(a.price)}</div><div class="sv">−${eur(a.save)}</div>${ALTCTX&&ALTCTX.deck?`<button class="btn sm-btn" data-swap="${esc(a.name)}">Swap in deck</button>`:''}</div></div>`).join('')}</div>
+  <p class="small mute" style="margin:10px 0 0">Matched by what the card does, colours, mana cost and how often it's played. Cheaper cards are usually a bit weaker, so check that they fit your deck.</p>`;
+  $('#altbody').innerHTML=head+body;
+}
+function closeAlts(){$('#altsheet').hidden=true;document.body.classList.remove('sheetopen');ALTCTX=null}
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-alt]');if(a){e.preventDefault();openAlts(a.dataset.alt);return}
+  if(e.target.closest('#altsheet [data-close]')){closeAlts();return}
+  const sw=e.target.closest('[data-swap]');if(sw&&ALTCTX&&ALTCTX.deck){const c=ALTCTX,d=c.deck,nw=sw.dataset.swap,x=d.cards.find(y=>y.name===c.card);if(!x)return;
+    const sv=priceOf(c.card)-priceOf(nw);x.name=nw;x.why='Budget swap, saves '+eur(sv);d.changes=d.changes||[];d.changes.push({out:c.card,in:nw,why:'Budget swap'});
+    if(d.saved){const i=S.decks.findIndex(y=>y.id===d.id);if(i>=0){S.decks[i]=JSON.parse(JSON.stringify(d));save('decks')}}
+    if(c.out.id==='deckout')current=d;closeAlts();renderDeck(d,c.out,c.inSaved)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#altsheet').hidden)closeAlts()});
+$('#altgo').addEventListener('click',()=>{const n=$('#altq').value.trim();if(n)openAlts(n)});
+$('#altq').addEventListener('keydown',e=>{if(e.key==='Enter'){const n=e.target.value.trim();if(n)openAlts(n)}});
 /* ---------- decks ---------- */
 function renderDecks(){
   $('#dlist').innerHTML=!S.decks.length?`<div class="empty panel">No saved decks yet. Build one on the <a href="#build">Build</a> tab.</div>`:

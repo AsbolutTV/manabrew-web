@@ -45,6 +45,9 @@ const css=`
 #pg .pgc.ha .pgn{position:relative;background:inherit;padding:2px 4px 3px;border-radius:5px 5px 0 0}#pg .pgc.ha .co{position:static;margin-bottom:1px}#pg .pgc.ha .nm{-webkit-line-clamp:2}#pg .pgc.ha.lo .nm{-webkit-line-clamp:1}#pg .pgc.ha .ar{top:auto;height:calc(100% - 12px)}#pg .pgc.ha.pghc .ar{height:calc(100% - 28px)}
 #pg .pgc{width:76px;height:98px}#pg .pgc.lo{width:88px;height:58px}#pg .pghand .pgc{width:88px;height:124px}
 #pgs .full{float:left;width:44%;max-width:210px;margin:2px 12px 6px 0}#pgs .full[hidden]{display:none}#pgs .full img{display:block;width:100%;border-radius:4.5%/3.2%}#pgs .full.big{float:none;width:100%;max-width:400px;margin:0 auto 10px}#pgs .bt{clear:both}#pgs .cr{font-size:11px;color:#a5c6c1;clear:both}
+#pgv{position:absolute;z-index:6;pointer-events:none;background:#0f2829;border:1px solid #3a6b6a;border-radius:16px;padding:8px;box-shadow:0 14px 44px rgba(0,0,0,.65);font-size:14px;line-height:1.42;box-sizing:border-box;overflow:hidden}#pgv[hidden]{display:none}
+#pgv .full[hidden]{display:none}#pgv .full img{display:block;width:100%;border-radius:4.5%/3.2%}#pgv .full:not([hidden])~.ptx{display:none}#pgv .ptx p{margin:4px 0}#pgv .tx{white-space:pre-line}#pgv .un{border:1px solid #a3542a;background:#2a2119;border-radius:10px;padding:6px 8px;margin-top:6px}#pgv .now{padding:6px 4px 0;font-size:13px}
+#pg .pgc{-webkit-touch-callout:none}
 .pldk{display:grid;gap:10px;margin-top:10px}.plinfo{font-size:14px}.plbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.plbar i{display:block;height:100%;background:var(--brew)}
 `;
 /* ---------- drawing ---------- */
@@ -54,12 +57,13 @@ const col=d=>isT(d,'Land')?'cL':d.colors.length>1?'cM':d.colors?'c'+d.colors:'';
 const say=x=>{if(!H||H.lang()!=='de')return x.replace(/^You is /,'You are ').replace(/^(— )?You (\w+)/,(m,a,v)=>(a||'')+'You '+({searches:'search',copies:'copy',takes:'take'}[v]||(/s$/.test(v)?v.slice(0,-1):v))).replace(/ attacks You:/,' attacks you:').replace(/ damage to You\b/,' damage to you');
   return x.replace(/^Du (\w+|übernimmt)/,(m,v)=>'Du '+({ist:'bist',spielt:'spielst',zieht:'ziehst',aktiviert:'aktivierst',greift:'greifst',nimmt:'nimmst',opfert:'opferst',erzeugt:'erzeugst',gewinnt:'gewinnst',bringt:'bringst',sucht:'suchst',wirft:'wirfst',kopiert:'kopierst',schickt:'schickst','übernimmt':'übernimmst',bemannt:'bemannst'}[v]||v)).replace(/ greift Du an:/,' greift dich an:').replace(/ und darf es spielen$/,x.startsWith('Du ')?' und darfst es spielen':' und darf es spielen')};
 const P=()=>G.s.pl[ME];const pname=i=>i===ME?t('You','Du'):G.s.pl[i].name;
-function tile(m,o={}){const c=m.c||m,d=def(c),pm=m.c?m:null;let pt='',bd='';
+const PV=new Map();
+function tile(m,o={}){const c=m.c||m,d=def(c),pm=m.c?m:null;const pv=(pm?'p':'c')+(pm||c).id;PV.set(pv,{c,pm});let pt='',bd='';
   if(pm&&G.isC(pm)){const k=G.ch(pm),b=(d.p||0)+(d.t||0);pt=`<span class="pt ${k.p+k.t>b&&d.pe==null?'up':k.p+k.t<b||pm.dmg?'dn':''}">${k.p}/${k.t-pm.dmg}</span>`}else if(pm&&pm.ctr.loy)pt=`<span class="pt">${pm.ctr.loy}</span>`;else if(!pm&&d.p!=null)pt=`<span class="pt">${d.pe!=null?'*':d.p}/${d.te!=null?'*':d.t}</span>`;else if(!pm&&d.loy!=null)pt=`<span class="pt">${d.loy}</span>`;
   if(pm){const n=Object.entries(pm.ctr).filter(([k,v])=>v>0&&k!=='loy');for(const [k,v] of n)bd+=`<i>${k==='p1'?'+'+v:k==='m1'?'−'+v:v}</i>`;const k=G.isC(pm)?G.ch(pm).kw:{};if(k.flying)bd+=`<i class="k">${t('Fly','Flug')}</i>`;if(pm.sick&&G.isC(pm)&&!k.haste&&!pm.tap)bd+='<i class="k">zz</i>';if([...G.perms()].some(z=>z.att===pm.id))bd+='<i class="k">⚔</i>'}
   if(d.un&&d.un.length&&(pm?pm.ctrl===ME:c.owner===ME))bd+='<i class="w">✋</i>';
   const cost=!pm&&d.cs?`<span class="co">${sym(d.cs)}</span>`:'';
-  const ar=ART.tile(d);const lw=Math.max(...dname(d).split(/[\s-]+/).map(w=>w.length));return `<button class="pgc ${ar&&ar.html?'ha':''} ${cost?'pghc':''} ${lw>10?'xw':lw>8?'lw':''} ${col(d)} ${o.lo?'lo':''} ${pm&&pm.tap?'tap':''} ${G.isCmd(c)?'cmd':''} ${pm&&pm.atk?'atk':''} ${pm&&SEL&&SEL.a===pm.id?'sel':''} ${o.cls||''}" ${o.at||`data-${pm?'pm':'cd'}="${pm?pm.id:c.id}"`} ${ar?`data-art="${esc(ar.key)}"`:''} aria-label="${esc(dname(d))}">${ar?ar.html:''}<span class="pgn">${cost}<span class="nm">${esc(dname(d))}</span></span>${o.n>1?`<span class="x">×${o.n}</span>`:''}${o.tag?`<span class="x tg">${esc(o.tag)}</span>`:''}<span class="bd">${bd}</span>${pt}</button>`}
+  const ar=ART.tile(d);const lw=Math.max(...dname(d).split(/[\s-]+/).map(w=>w.length));return `<button class="pgc ${ar&&ar.html?'ha':''} ${cost?'pghc':''} ${lw>10?'xw':lw>8?'lw':''} ${col(d)} ${o.lo?'lo':''} ${pm&&pm.tap?'tap':''} ${G.isCmd(c)?'cmd':''} ${pm&&pm.atk?'atk':''} ${pm&&SEL&&SEL.a===pm.id?'sel':''} ${o.cls||''}" ${o.at||`data-${pm?'pm':'cd'}="${pm?pm.id:c.id}"`} data-pv="${pv}" ${ar?`data-art="${esc(ar.key)}"`:''} aria-label="${esc(dname(d))}">${ar?ar.html:''}<span class="pgn">${cost}<span class="nm">${esc(dname(d))}</span></span>${o.n>1?`<span class="x">×${o.n}</span>`:''}${o.tag?`<span class="x tg">${esc(o.tag)}</span>`:''}<span class="bd">${bd}</span>${pt}</button>`}
 function board(p,mine){
   const C=[],X=[],Ls={};const tk={};
   for(const m of p.bf){const d=def(m.c);if(G.isC(m)){const sel=SEL&&(SEL.at&&SEL.at[m.id]!=null||SEL.bl&&SEL.bl[m.id]!=null);
@@ -107,6 +111,25 @@ const cinfo=(c,pm)=>{const d=def(c),k=pm&&G.isC(pm)?G.ch(pm):null;const ty=(d.le
   return `<p style="color:#a5c6c1">${d.cs?sym(d.cs)+' · ':''}${esc(ty)}${k?` · <b>${k.p}/${k.t}</b>${pm.dmg?` (${pm.dmg} ${t('damage','Schaden')})`:''}`:d.p!=null?` · ${d.pe!=null?'*':d.p}/${d.te!=null?'*':d.t}`:''}</p><p class="tx">${sym(ctext(d))}</p>${kws?`<p class="tx"><b>${t('Right now','Gerade')}:</b> ${esc(kws)}</p>`:''}`+
   (d.un&&d.un.length?`<div class="un"><b>✋ ${t('You do this part yourself:','Das machst du selbst:')}</b><div class="tx">${sym(d.un.join('\n'))}</div></div>`:'')};
 const attached=pm=>[...G.perms()].filter(z=>z.att===pm.id);
+
+/* ---------- reading a card: hover with a mouse, press and hold on a touch screen ---------- */
+let pvKey=null,pvTimer=0,pvHold=null,pvEat=false;
+function pvHide(){clearTimeout(pvTimer);pvTimer=0;pvKey=null;pvHold=null;const e=$('#pgv');if(e&&!e.hidden){e.hidden=true;e.innerHTML=''}}
+function pvShow(el,touch){const x=PV.get(el.dataset.pv);if(!x||!G||!el.isConnected)return;const {c,pm}=x,d=def(c),live=pm&&G.perm(pm.id)===pm,e=$('#pgv'),R=$('#pg').getBoundingClientRect(),r=el.getBoundingClientRect();
+  const k=live&&G.isC(pm)?G.ch(pm):null,now=k?`${t('Right now','Gerade')}: <b>${k.p}/${k.t}</b>${pm.dmg?` · ${pm.dmg} ${t('damage','Schaden')}`:''}`:live&&pm.ctr.loy?`${t('Loyalty','Loyalität')}: <b>${pm.ctr.loy}</b>`:'';
+  const w=Math.round(Math.max(180,Math.min(touch?380:330,R.width*(touch?.88:.9),(R.height-60)/1.42)));
+  e.style.width=w+'px';e.innerHTML=`<div class="full" hidden></div><div class="ptx"><b>${esc(dname(d))}</b>${cinfo(c,live?pm:null)}</div>${now?`<div class="now">${now}</div>`:''}`;e.hidden=false;
+  const place=()=>{const h=e.offsetHeight,right=r.right-R.left+12,left=r.left-R.left-w-12;let L=touch?(R.width-w)/2:right+w<=R.width-6?right:left>=6?left:Math.max(6,Math.min(R.width-w-6,right));let T=touch?(R.height-h)/2:r.top-R.top+r.height/2-h/2;if(!touch&&el.closest('.pghand')&&r.top-R.top-h-10>=6){T=r.top-R.top-h-10;L=Math.max(6,Math.min(R.width-w-6,r.left-R.left+r.width/2-w/2))}e.style.left=L+'px';e.style.top=Math.max(6,Math.min(R.height-h-6,T))+'px'};
+  place();const key=pvKey;ART.full(d,e.querySelector('.full')).then(()=>{if(pvKey===key&&!e.hidden){const i=e.querySelector('.full img');if(i)(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>{if(pvKey===key&&!e.hidden)place()})}})}
+function pvWire(root){const at=ev=>ev.target.closest&&ev.target.closest('.pgc[data-pv]');
+  root.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse')return;const el=at(ev);if(!el)return pvHide();if(el.dataset.pv===pvKey)return;const open=!$('#pgv').hidden;pvHide();pvKey=el.dataset.pv;pvTimer=setTimeout(()=>pvShow(el,false),open?60:180)});
+  root.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')pvHide()});
+  root.addEventListener('pointerdown',ev=>{pvEat=false;pvHide();if(ev.pointerType==='mouse')return;const el=at(ev);if(!el)return;pvHold={x:ev.clientX,y:ev.clientY};pvKey=el.dataset.pv;pvTimer=setTimeout(()=>{pvEat=true;pvShow(el,true)},350)});
+  root.addEventListener('pointermove',ev=>{if(pvHold&&!pvEat&&Math.hypot(ev.clientX-pvHold.x,ev.clientY-pvHold.y)>10)pvHide()});
+  for(const n of ['pointerup','pointercancel'])root.addEventListener(n,ev=>{if(ev.pointerType!=='mouse')pvHide()});
+  root.addEventListener('contextmenu',ev=>{if(at(ev))ev.preventDefault()});
+  // letting go after reading must not also play or pick the card
+  root.addEventListener('click',ev=>{if(pvEat){pvEat=false;ev.stopPropagation();ev.preventDefault()}},true)}
 
 /* ---------- tapping cards ---------- */
 function findC(id){for(const p of G.s.pl)for(const z of ['hand','cz','gy','ex'])for(const c of p[z])if(c.id===id)return c;return null}
@@ -212,7 +235,7 @@ async function setup(){
   <div><span class="lab">${t('Opponents','Gegner')}</span><div class="chips">${[1,2,3,4,5].map(n=>chip('pln',n,n,SET.n===n)).join('')}</div></div>
   <div><span class="lab">${t('Difficulty','Schwierigkeit')}</span><div class="chips">${chip('pllv',1,t('Easy','Leicht'),SET.lv===1)}${chip('pllv',2,t('Normal','Normal'),SET.lv===2)}${chip('pllv',3,t('Hard','Schwer'),SET.lv===3)}</div></div>
   <div><span class="lab">${t('Bot speed','Tempo der Bots')}</span><div class="chips">${chip('plsp',3,t('Slow','Langsam'),SET.sp===3)}${chip('plsp',2,t('Normal','Normal'),SET.sp===2)}${chip('plsp',1,t('Fast','Schnell'),SET.sp===1)}</div></div>
-  <div><span class="lab">${t('Card art','Kartenbilder')}</span><div class="chips">${chip('plart',1,t('On','An'),!!SET.art)}${chip('plart',0,t('Off','Aus'),!SET.art)}</div><p class="small mute">${t('Pictures load from Scryfall and stay on your device. New ones need internet; without it you see plain cards.','Bilder werden von Scryfall geladen und bleiben auf deinem Gerät. Neue brauchen Internet, ohne siehst du einfache Karten.')}</p></div>
+  <div><span class="lab">${t('Card art','Kartenbilder')}</span><div class="chips">${chip('plart',1,t('On','An'),!!SET.art)}${chip('plart',0,t('Off','Aus'),!SET.art)}</div><p class="small mute">${t('Pictures load from Scryfall and stay on your device. New ones need internet; without it you see plain cards.','Bilder werden von Scryfall geladen und bleiben auf deinem Gerät. Neue brauchen Internet, ohne siehst du einfache Karten.')}</p><p class="small mute">${t('To read a card during the game, hover over it with the mouse, or press and hold it on a phone.','Um eine Karte im Spiel zu lesen, fahre mit der Maus darüber oder halte sie auf dem Handy gedrückt.')}</p></div>
   <button class="btn pri big" id="plgo">${t('Start game','Spiel starten')}</button></div></div>`;await deckBox()}
 async function deckBox(){const b=$('#pldk');if(!b)return;b.innerHTML=`<p class="small mute">${t('Loading the cards…','Karten werden geladen…')}</p>`;await ready();
   if(SET.src==='quick'){b.innerHTML=`<p class="plinfo mute">${t('You get a random, fully automatic 100-card deck.','Du bekommst ein zufälliges Deck mit 100 Karten, das komplett automatisch läuft.')}</p>`;return}
@@ -225,7 +248,7 @@ async function start(re){await ready();let k=re&&LASTD;if(!k){const x=await chos
   const s=k?E.newGame({decks:[k],bots:SET.n,level:SET.lv}):quick();if(G)G.dead=true;UNDO=[];A=null;SEL=null;FAST=false;PASS=false;FOC=null;UI.skip2=UI.skipA=false;G=new E.Game(s,UI);ME=s.pl.findIndex(p=>!p.bot);closeSheet();open();run(G,()=>G.start())}
 function quick(){const s=E.newGame({bots:SET.n+1,level:SET.lv});const p=s.pl[0];p.bot=null;p.name=t('You','Du');return s}
 function open(){OPEN=true;$('#pg').hidden=false;document.body.classList.add('lifeon');if(location.hash!=='#play-table')location.hash='play-table';render();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>UI.lock=w).catch(()=>{})}catch(e){}}
-function hide(){if(!OPEN)return;OPEN=false;$('#pg').hidden=true;document.body.classList.remove('lifeon');try{UI.lock&&UI.lock.release()}catch(e){}UI.lock=null;setup()}
+function hide(){if(!OPEN)return;pvHide();PV.clear();OPEN=false;$('#pg').hidden=true;document.body.classList.remove('lifeon');try{UI.lock&&UI.lock.release()}catch(e){}UI.lock=null;setup()}
 function quit(drop){if(drop){store(null);if(G)G.dead=true;G=null;A=null;closeSheet()}if(location.hash==='#play-table')location.hash='play';hide()}
 function resume(){if(G&&!G.dead&&!G.s.over){open();return}const j=localStorage.getItem('mb-play');if(!j)return;ready().then(()=>{UNDO=[];load(j);open()})}
 function menu(){sheet(t('Menu','Menü'),`<div class="bt">${A&&(A.q.t==='main')?btn('tools',t('Do it by hand…','Von Hand machen…'),'',t('Life, cards, tokens, mana','Leben, Karten, Spielsteine, Mana')):''}${btn('log',t('Game log','Spielverlauf'))}${btn('leave',t('Pause and leave','Pausieren und verlassen'),'',t('Your game is kept','Dein Spiel bleibt gespeichert'))}${btn('conc',t('Give up this game','Spiel aufgeben'))}</div>`,k=>{if(k==='tools')tools();else if(k==='log')logSheet();else if(k==='leave'){closeSheet();quit(false)}else if(k==='conc')sheet(t('Give up?','Aufgeben?'),`<div class="bt g2">${btn('y',t('Yes, give up','Ja, aufgeben'),'pri')}${btn('n',t('Keep playing','Weiterspielen'),'c')}</div>`,z=>{closeSheet();if(z==='y')quit(true)})})}
@@ -252,7 +275,7 @@ function click(ev){
   if(D.cd!=null){const c=findC(+D.cd);if(c)openCard(c)}}
 function init(h){H=h;try{Object.assign(SET,JSON.parse(localStorage.getItem('mb-playset')||'{}'))}catch(e){}
   ART.init(h.norm);ART.set(SET.art);
-  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);const d=document.createElement('div');d.id='pg';d.hidden=true;d.setAttribute('data-n','');d.innerHTML='<div class="in"></div><div id="pgs" hidden></div>';document.body.appendChild(d);d.addEventListener('click',ev=>{
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);const d=document.createElement('div');d.id='pg';d.hidden=true;d.setAttribute('data-n','');d.innerHTML='<div class="in"></div><div id="pgs" hidden></div><div id="pgv" hidden></div>';document.body.appendChild(d);pvWire(d);d.addEventListener('click',ev=>{
     // cards shown inside a graveyard sheet open their text
     const c=ev.target.closest('#pgs [data-cd]');if(c){const x=findC(+c.dataset.cd);if(x)openCard(x);return}click(ev)});
   const v=$('#v-play');v.addEventListener('change',async e=>{const n=e.target.name,x=e.target.value;if(n==='plsrc'){SET.src=x;SET.id=null;SET.fb=0;await deckBox()}else if(n==='pln')SET.n=+x;else if(n==='pllv')SET.lv=+x;else if(n==='plsp')SET.sp=+x;else if(n==='plart'){SET.art=+x;ART.set(SET.art)}else if(e.target.id==='plsel'){SET.id=x;await deckBox()}saveSet()});

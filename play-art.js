@@ -18,7 +18,7 @@ async function pump(){if(busy||!on)return;busy=true;
         for(const [k] of cards){wait.delete(k);if(!info[k])miss.add(k)}}
       else{const [k,d]=[...wait][0];const q=`t:token !"${d.name.replace(/"/g,'')}"`+(d.p!=null?` pow=${d.p} tou=${d.t}`:'');const j=await api('/cards/search?q='+encodeURIComponent(q));
         const l=j&&j.data||[],same=c=>[...((c.card_faces&&c.card_faces[0].colors)||c.colors||[])].sort().join('')===[...(d.colors||'')].sort().join('');const c=l.find(same)||l[0];if(c)put(k,c,c.card_faces&&c.card_faces.find(f=>f.name===d.name));wait.delete(k);if(!info[k])miss.add(k)}
-      keep();for(const k of [...showing])if(info[k])image(k);await sleep(120)}
+      keep();for(const k of [...showing])if(info[k.replace(/#n$/,'')])image(k);await sleep(120)}
   }catch(e){pauseUntil=Math.max(pauseUntil,Date.now()+20000)}
   busy=false;if(wait.size&&on){clearTimeout(timer);timer=setTimeout(pump,Math.max(200,pauseUntil-Date.now()))}}
 function want(d){const k=key(d);if(info[k]||miss.has(k)||wait.has(k))return;wait.set(k,d);if(!busy){clearTimeout(timer);timer=setTimeout(pump,Math.max(30,pauseUntil-Date.now()))}}
@@ -29,14 +29,14 @@ async function blobUrl(u){if(urls.has(u))return urls.get(u);if(loading.has(u))re
     const o=URL.createObjectURL(await r.blob());urls.set(u,o);return o})();
   loading.set(u,p);try{return await p}finally{loading.delete(u)}}
 const failed=new Map();
-async function image(k){const i=info[k];if(!i||(failed.get(i.a)||0)>Date.now())return;try{const u=await blobUrl(i.a);showing.delete(k);document.querySelectorAll('#pg .pgc[data-art]:not(.ha)').forEach(e=>{if(e.dataset.art===k){e.classList.add('ha');e.insertAdjacentHTML('afterbegin',img(u))}})}catch(e){failed.set(i.a,Date.now()+20000)}}
+async function image(k){const i=info[k.replace(/#n$/,'')],src=i&&(k.endsWith('#n')&&i.n||i.a);if(!i||(failed.get(src)||0)>Date.now())return;try{const u=await blobUrl(src);showing.delete(k);document.querySelectorAll('#pg .pgc[data-art]:not(.ha)').forEach(e=>{if(e.dataset.art===k){e.classList.add('ha');e.insertAdjacentHTML('afterbegin',img(u))}})}catch(e){failed.set(src,Date.now()+20000)}}
 const img=u=>`<img class="ar" src="${u}" alt="" decoding="sync" draggable="false">`;
 window.MBArt={
   init(n){norm=n},set(v){on=!!v;if(on)pump()},
-  /* for a tile: {key, html}; html is empty until the picture is there */
-  tile(d){if(!on)return null;const k=key(d),i=info[k];if(i&&urls.has(i.a))return {key:k,html:img(urls.get(i.a))};showing.add(k);if(i)image(k);else want(d);return {key:k,html:''}},
+  /* for a tile: {key, html}; html is empty until the picture is there. whole: the full card instead of only the art */
+  tile(d,whole){if(!on)return null;const i=info[key(d)],k=key(d)+(whole?'#n':''),src=i&&(whole&&i.n||i.a);if(i&&urls.has(src))return {key:k,html:img(urls.get(src))};showing.add(k);if(i)image(k);else want(d);return {key:k,html:''}},
   /* ask for picture addresses ahead of time, so a whole game needs only a few requests */
   ahead(l){if(on)l.forEach(want)},
   /* the whole card for the detail sheet */
-  async full(d,el){if(!on)return;const k=key(d);for(let n=0;n<40&&!info[k]&&!miss.has(k);n++){want(d);await sleep(150);if(!el.isConnected)return}const i=info[k];if(!i||!i.n)return;try{const u=await blobUrl(i.n);if(!el.isConnected)return;el.innerHTML=`<img src="${u}" alt="" draggable="false">`;el.hidden=false;return i.by}catch(e){}}};
+  async full(d,el){if(!on)return;const k=key(d);for(let n=0;n<100&&!info[k]&&!miss.has(k);n++){want(d);await sleep(150);if(!el.isConnected)return}const i=info[k];if(!i||!i.n)return;try{const u=await blobUrl(i.n);if(!el.isConnected)return;el.innerHTML=`<img src="${u}" alt="" draggable="false">`;el.hidden=false;return i.by}catch(e){}}};
 })();

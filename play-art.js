@@ -29,7 +29,7 @@ async function blobUrl(u){if(urls.has(u))return urls.get(u);if(loading.has(u))re
     const o=URL.createObjectURL(await r.blob());urls.set(u,o);return o})();
   loading.set(u,p);try{return await p}finally{loading.delete(u)}}
 const failed=new Map();
-async function image(k){const i=info[k.replace(/#n$/,'')],src=i&&(k.endsWith('#n')&&i.n||i.a);if(!i||(failed.get(src)||0)>Date.now())return;try{const u=await blobUrl(src);showing.delete(k);document.querySelectorAll('#pg .pgc[data-art]:not(.ha)').forEach(e=>{if(e.dataset.art===k){e.classList.add('ha');e.insertAdjacentHTML('afterbegin',img(u))}})}catch(e){failed.set(src,Date.now()+20000)}}
+async function image(k){const i=info[k.replace(/#n$/,'')],src=i&&(k.endsWith('#n')&&i.n||i.a);if(!i||(failed.get(src)||0)>Date.now())return;try{const u=await blobUrl(src);showing.delete(k);document.querySelectorAll('#pg [data-art]:not(.ha)').forEach(e=>{if(e.dataset.art===k){e.classList.add('ha');e.insertAdjacentHTML('afterbegin',img(u))}})}catch(e){failed.set(src,Date.now()+20000)}}
 const img=u=>`<img class="ar" src="${u}" alt="" decoding="sync" draggable="false">`;
 window.MBArt={
   init(n){norm=n},set(v){on=!!v;if(on)pump()},
